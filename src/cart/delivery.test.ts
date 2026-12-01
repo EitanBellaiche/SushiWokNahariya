@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NAHARIYA_DELIVERY_FEE, getDeliveryFee, isDeliveryFeePending } from './delivery';
+import { DELIVERY_SETTINGS, getDeliveryFee, isDeliveryFeePending } from './delivery';
 
 describe('getDeliveryFee', () => {
   it('charges nothing for pickup, regardless of zone', () => {
@@ -9,7 +9,7 @@ describe('getDeliveryFee', () => {
   });
 
   it('charges the fixed ₪20 fee for a Nahariya delivery', () => {
-    expect(getDeliveryFee('delivery', 'nahariya')).toBe(NAHARIYA_DELIVERY_FEE);
+    expect(getDeliveryFee('delivery', 'nahariya')).toBe(DELIVERY_SETTINGS.nahariyaFee);
   });
 
   it('never invents a fee for a delivery outside Nahariya, or when the zone is unset', () => {

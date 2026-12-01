@@ -25,7 +25,7 @@ import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import ShoppingCartOutlinedIcon from '@mui/icons-material/ShoppingCartOutlined';
 import { useCart } from '../cart/CartContext';
 import { buildOrderWhatsAppLink } from '../cart/whatsapp';
-import { NAHARIYA_DELIVERY_FEE, getDeliveryFee, isDeliveryFeePending } from '../cart/delivery';
+import { DELIVERY_SETTINGS, getDeliveryFee, isDeliveryFeePending } from '../cart/delivery';
 import type { DeliveryZone } from '../cart/delivery';
 import { PAYMENT_METHODS, PAYMENT_METHOD_LABELS } from '../cart/payment';
 import type { PaymentMethod } from '../cart/payment';
@@ -112,6 +112,7 @@ function CartLineRow({
 
 function CartStep() {
   const { items, totalPrice, goToCheckout, storeOpen } = useCart();
+  const belowMinimum = totalPrice < DELIVERY_SETTINGS.minOrder;
 
   if (items.length === 0) {
     return (
@@ -146,12 +147,13 @@ function CartStep() {
           <Typography sx={{ fontWeight: 900, fontSize: '1.3rem', color: COLORS.red }}>₪{totalPrice}</Typography>
         </Stack>
         <StoreClosedNotice />
+        {belowMinimum && <Alert severity="info" icon={false}>מינימום להזמנה: ₪{DELIVERY_SETTINGS.minOrder}. חסרים ₪{DELIVERY_SETTINGS.minOrder - totalPrice}.</Alert>}
         <Button
           variant="contained"
           color="primary"
           fullWidth
           size="large"
-          disabled={!storeOpen}
+          disabled={!storeOpen || belowMinimum}
           onClick={goToCheckout}
           sx={{ minHeight: 52, fontSize: '1rem' }}
         >
@@ -166,7 +168,7 @@ function CheckoutStep() {
   const { totalPrice, backToCart, completeOrder, isSubmitting, storeOpen } = useCart();
   const [name, setName] = React.useState('');
   const [phone, setPhone] = React.useState('');
-  const [fulfillment, setFulfillment] = React.useState<FulfillmentType>('pickup');
+  const [fulfillment, setFulfillment] = React.useState<FulfillmentType>(DELIVERY_SETTINGS.pickupEnabled ? 'pickup' : 'delivery');
   const [address, setAddress] = React.useState('');
   const [city, setCity] = React.useState('');
   const [deliveryZone, setDeliveryZone] = React.useState<DeliveryZone>('nahariya');
@@ -256,8 +258,8 @@ function CheckoutStep() {
             value={fulfillment}
             onChange={(e) => setFulfillment(e.target.value as FulfillmentType)}
           >
-            <FormControlLabel value="pickup" control={<Radio />} label="איסוף עצמי" />
-            <FormControlLabel value="delivery" control={<Radio />} label="משלוח" />
+            <FormControlLabel value="pickup" control={<Radio />} label={DELIVERY_SETTINGS.pickupEnabled ? 'איסוף עצמי' : 'איסוף עצמי (לא זמין כרגע)'} disabled={!DELIVERY_SETTINGS.pickupEnabled} />
+            <FormControlLabel value="delivery" control={<Radio />} label={DELIVERY_SETTINGS.deliveryEnabled ? 'משלוח' : 'משלוח (לא זמין כרגע)'} disabled={!DELIVERY_SETTINGS.deliveryEnabled} />
           </RadioGroup>
         </Box>
 
@@ -277,7 +279,7 @@ function CheckoutStep() {
             <Box>
               <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 0.5 }}>אזור משלוח</Typography>
               <RadioGroup value={deliveryZone} onChange={(e) => setDeliveryZone(e.target.value as DeliveryZone)}>
-                <FormControlLabel value="nahariya" control={<Radio />} label={`נהריה (משלוח בתוך העיר) — ₪${NAHARIYA_DELIVERY_FEE}`} />
+                <FormControlLabel value="nahariya" control={<Radio />} label={`נהריה (משלוח בתוך העיר) — ₪${DELIVERY_SETTINGS.nahariyaFee}`} />
                 <FormControlLabel value="other" control={<Radio />} label="עיר אחרת — המחיר ייקבע לפי מרחק" />
               </RadioGroup>
               {deliveryZone === 'other' && (

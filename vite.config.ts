@@ -15,10 +15,11 @@ export default defineConfig({
             if (size > 100_000) { res.writeHead(413).end(); return; }
             chunks.push(chunk);
           }
-          const { handleRequest } = await server.ssrLoadModule('/server/handler.ts');
+          const { handleNodeRequest } = await server.ssrLoadModule('/server/node.ts');
           const headers = new Headers();
           for (const [key, value] of Object.entries(req.headers)) if (value) headers.set(key, Array.isArray(value) ? value.join(', ') : value);
-          const response = await handleRequest(new Request(`http://${req.headers.host}${req.originalUrl}`, {
+          headers.set('cf-connecting-ip', req.socket.remoteAddress || 'unknown');
+          const response = await handleNodeRequest(new Request(`http://${req.headers.host}${req.originalUrl}`, {
             method: req.method, headers,
             ...(req.method !== 'GET' && req.method !== 'HEAD' ? { body: Buffer.concat(chunks) } : {}),
           }));

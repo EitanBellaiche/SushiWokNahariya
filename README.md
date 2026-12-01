@@ -14,22 +14,39 @@ npm start
 creates `dist/` and `dist-server/`; `npm start` (also `npm run preview`) serves both
 from one Node 20.19+ process on port 4173. Set `PORT` / `HOST` as needed.
 
-**Deployment:** the checkout now requires the API. Deploy the Node process with
-both build directories and `server/index.mjs`, or route `/api/orders` to an
-adapter invoking `server/handler.ts`. Hosting `dist/` alone cannot validate or
-complete orders. There is deliberately no browser-only checkout fallback.
-The supplied server and Vite adapter use `Asia/Jerusalem` for opening hours;
-any alternative adapter must use that timezone too. A reverse proxy should
-preserve `Host` and `Origin` and send `X-Forwarded-Proto: https` when terminating TLS.
+**Deployment (Cloudflare Pages):** `/api/*` runs as a Pages Function
+(`functions/api/`). All persistent state — admin changes, the sequential order
+counter, admin sessions and login rate limits — lives in one Durable Object in
+the separate `sushiwok-state` Worker (`worker/`), bound to the Pages project as
+`STATE`. **Set up the Worker, its secrets and the binding before deploying the
+site** — see [worker/README.md](worker/README.md). Without the binding the API
+refuses orders rather than issue numbers that are not persisted.
 
-The API rebuilds every item from catalog identifiers, validates choices,
-quantities, opening hours and delivery zones, and calculates prices and totals.
-It rejects a subtotal that differs from the amount the customer reviewed. It
-returns an order snapshot for the existing WhatsApp flow, **not** an order receipt
-or payment confirmation. The customer must still send the WhatsApp message and
-receive confirmation from the restaurant. The API keeps up to 1000 recent request
-IDs/results in process memory for 15 minutes to handle retries; no database or
-restaurant dashboard is added.
+The Node server (`npm start`) and `npm run dev` use the same API with a JSON
+file instead (`STATE_FILE`, default `.data/sushiwok-state.json`, atomic writes).
+Opening hours are always evaluated in `Asia/Jerusalem`.
+
+The API rebuilds every item from catalog identifiers (with admin changes
+applied), validates choices, quantities, opening hours, pause, delivery/pickup
+availability and the order minimum, and calculates prices and totals. It rejects
+a subtotal that differs from the amount the customer reviewed. Each accepted
+order gets the next sequential number ("001", "002" … "1000"); a retry of the
+same request returns the same number without advancing the counter. The UUID is
+kept as an internal `orderId`. No orders or customer details are stored — only
+a request fingerprint hash for 24 hours to recognise retries. The customer must
+still send the WhatsApp message and receive confirmation from the restaurant.
+
+## Admin (`/admin`)
+
+Hebrew, mobile-first management page: opening hours per day, closed days, an
+immediate stop/resume for orders, a message for closed hours, per-dish
+visibility/price/name/description and option availability, build-your-own
+prices and ingredients, address, phone, delivery fee, order minimum, estimated
+time, delivery/pickup switches and a site-wide notice. The menu itself stays in
+code (`src/data/menu.ts`); only the changes are saved (`src/admin/state.ts`).
+Login uses a PBKDF2 hash (`npm run admin:hash-password`), an HttpOnly
+SameSite=Strict session cookie (12 hours), and locks an IP out for 15 minutes
+after 5 wrong passwords.
 
 ## Dish configuration
 

@@ -70,7 +70,8 @@ describe('server price validation and the restaurant order', () => {
     const input = payload();
     const first = await (await handleRequest(request(input))).json();
     const second = await (await handleRequest(request(input))).json();
-    expect(first.orderNumber).toMatch(/^SW-/);
+    expect(first.orderNumber).toMatch(/^\d{3,}$/);
+    expect(first.orderId).toMatch(/^[0-9a-f-]{36}$/);
     expect(second).toEqual(first);
     expect((await handleRequest(request({ ...input, expectedSubtotal: 1 }))).status).toBe(400);
   });
@@ -109,7 +110,8 @@ describe('server price validation and the restaurant order', () => {
     const responses = await Promise.all(Array.from({ length: 50 }, () => handleRequest(request(payload()))));
     const numbers = await Promise.all(responses.map(async (response) => (await response.json()).orderNumber as string));
     expect(new Set(numbers).size).toBe(50);
-    for (const number of numbers) expect(number).toMatch(/^SW-[0-9a-f-]{36}$/);
+    const sorted = numbers.map(Number).sort((a, b) => a - b);
+    expect(sorted[sorted.length - 1] - sorted[0]).toBe(49);
   });
   it('shows the restaurant the same order number the customer received, unchanged after storage', async () => {
     const order = await (await handleRequest(request(payload()))).json();

@@ -5,12 +5,14 @@ import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled';
 import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import { BUSINESS } from '../data/business';
+import { formatWeeklyHours } from '../data/hours';
 import { navCategories } from '../data/menu';
 import { COLORS } from '../theme';
 
-const infoItems = [
+// Built at render time: phone and hours can be changed from the admin page.
+const infoItems = () => [
   { icon: PhoneEnabledIcon, label: BUSINESS.phoneDisplay, href: `tel:${BUSINESS.phone}` },
-  { icon: AccessTimeFilledIcon, label: `${BUSINESS.hoursWeekday} · ${BUSINESS.hoursWeekend}` },
+  { icon: AccessTimeFilledIcon, label: formatWeeklyHours() },
 ];
 
 // Real routes, navigated via react-router's Link (client-side transition).
@@ -43,7 +45,7 @@ export function Footer() {
               p: { xs: 2.25, md: 2.75 },
             }}
           >
-            {infoItems.map((item) => {
+            {infoItems().map((item) => {
               const Icon = item.icon;
               const content = (
                 <Stack alignItems="center" spacing={0.75} textAlign="center">

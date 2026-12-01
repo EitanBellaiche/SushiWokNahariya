@@ -7,3 +7,5 @@ dist-server
 test-results
 playwright-report
 *.tsbuildinfo
+.data
+.wrangler

@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
-import { handleRequest } from '../dist-server/handler.js';
+import { handleNodeRequest } from '../dist-server/node.js';
 
 process.env.TZ = 'Asia/Jerusalem';
 const root = resolve('dist');
@@ -19,9 +19,11 @@ const server = createServer(async (req, res) => {
       }
       const headers = new Headers();
       for (const [key, value] of Object.entries(req.headers)) if (value) headers.set(key, Array.isArray(value) ? value.join(', ') : value);
+      // Login rate limiting is per client IP; never trust a client-supplied value here.
+      headers.set('cf-connecting-ip', req.socket.remoteAddress || 'unknown');
       // Reverse proxies should preserve Host and Origin for same-origin checks.
       if (headers.get('x-forwarded-proto') === 'https') url.protocol = 'https:';
-      const response = await handleRequest(new Request(url, { method: req.method, headers, ...(req.method !== 'GET' && req.method !== 'HEAD' ? { body: Buffer.concat(chunks) } : {}) }));
+      const response = await handleNodeRequest(new Request(url, { method: req.method, headers, ...(req.method !== 'GET' && req.method !== 'HEAD' ? { body: Buffer.concat(chunks) } : {}) }));
       res.writeHead(response.status, Object.fromEntries(response.headers));
       res.end(await response.text());
       return;

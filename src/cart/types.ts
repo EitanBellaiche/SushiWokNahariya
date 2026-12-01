@@ -44,7 +44,10 @@ export type OrderStatus =
   | 'CANCELLED';
 
 export type OrderSnapshot = {
+  /** Short sequential number shown to the customer and the restaurant ("001", "002" … "1000"). */
   orderNumber: string;
+  /** Internal unique id (UUID); never shown. Absent on snapshots saved before sequential numbering. */
+  orderId?: string;
   createdAt: string;
   status: OrderStatus;
   items: CartLine[];

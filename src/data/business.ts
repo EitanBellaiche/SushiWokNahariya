@@ -1,3 +1,4 @@
+/** Code defaults. The admin page can change address/phone; src/admin/state.ts updates this object in place. */
 export const BUSINESS = {
   name: 'Sushi Wok Nahariya',
   nameHe: 'סושי ווק נהריה',
@@ -9,8 +10,6 @@ export const BUSINESS = {
   kosher: 'כשר',
   kosherAuthority: 'בהשגחת הרבנות נהריה',
   serviceLine: 'משלוחים | איסוף עצמי',
-  hoursWeekday: "א׳–ה׳: 11:00–23:00",
-  hoursWeekend: 'שבת: חצי שעה לאחר צאת השבת ועד 23:00',
   siteUrl: 'https://www.sushiwoknahariya.com',
   /**
    * TODO(legal): no dedicated privacy/legal email exists in this project. The
@@ -26,7 +25,7 @@ export const BUSINESS = {
   accessibilityCoordinator: undefined as string | undefined,
   /** Centralized "last updated" date shown on every legal page — edit once here. */
   lastLegalUpdate: '08.11.2026',
-} as const;
+};
 
 export const PROMO = {
   title: 'מבצע!',
@@ -34,7 +33,10 @@ export const PROMO = {
   priceLabel: '₪ בלבד',
   price: '69',
   numericPrice: 69,
-} as const;
+};
+
+/** Shown at the top of every page when set from the admin page. */
+export const SITE_NOTICE = { text: '' };
 
 export function buildWhatsAppLink(message?: string) {
   const text =

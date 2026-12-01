@@ -7,6 +7,8 @@ import { useStoreStatus } from '../hooks/useStoreStatus';
 
 const CART_KEY = 'sushiwok:cart:v1';
 const LAST_ORDER_KEY = 'sushiwok:lastOrder:v1';
+/** Set while the confirmation screen is showing, so a refresh re-displays the same order instead of creating another. */
+const CONFIRMATION_KEY = 'sushiwok:confirmationOpen:v1';
 
 function makeId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
@@ -28,6 +30,15 @@ function writeStorage(key: string, value: string) {
     window.localStorage.setItem(key, value);
   } catch {
     // storage unavailable (private mode / quota) — feature degrades to in-memory only
+  }
+}
+
+function removeStorage(key: string) {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    // storage unavailable
   }
 }
 
@@ -72,6 +83,8 @@ type CartContextValue = {
   storeOpen: boolean;
   /** Human-readable Hebrew "reopens ..." label, set whenever storeOpen is false. */
   reopensLabel: string;
+  /** True when the restaurant stopped accepting orders from the admin page. */
+  ordersPaused: boolean;
 };
 
 const CartContext = React.createContext<CartContextValue | null>(null);
@@ -79,8 +92,10 @@ const CartContext = React.createContext<CartContextValue | null>(null);
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = React.useState<CartLine[]>(() => loadCart());
   const [lastOrder, setLastOrder] = React.useState<OrderSnapshot | null>(() => loadLastOrder());
-  const [isCartOpen, setCartOpen] = React.useState(false);
-  const [checkoutStep, setCheckoutStep] = React.useState<CheckoutStep>('cart');
+  // Re-open the confirmation of the last order after a refresh; it is only re-displayed, never re-submitted.
+  const [resumeConfirmation] = React.useState(() => Boolean(lastOrder) && readStorage(CONFIRMATION_KEY) === lastOrder?.orderId);
+  const [isCartOpen, setCartOpen] = React.useState(resumeConfirmation);
+  const [checkoutStep, setCheckoutStep] = React.useState<CheckoutStep>(resumeConfirmation ? 'confirmation' : 'cart');
   const [isSubmitting, setSubmitting] = React.useState(false);
   const submissionRef = React.useRef<Promise<OrderSnapshot> | null>(null);
   const requestIdRef = React.useRef({ id: makeId(), payload: '' });
@@ -92,6 +107,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const addLine = React.useCallback((line: AddLineInput) => {
     if (!storeStatus.open || isSubmitting) return;
+    removeStorage(CONFIRMATION_KEY);
     submissionRef.current = null;
     requestIdRef.current = { id: makeId(), payload: '' };
     setCheckoutStep('cart');
@@ -141,6 +157,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           if (!response.ok || !result) throw new Error(result?.error ?? 'לא ניתן לאמת את ההזמנה כרגע');
           const order = result as OrderSnapshot;
           writeStorage(LAST_ORDER_KEY, JSON.stringify(order));
+          if (order.orderId) writeStorage(CONFIRMATION_KEY, order.orderId);
           setLastOrder(order);
           setItems([]);
           setCheckoutStep('confirmation');
@@ -157,6 +174,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   );
 
   const dismissConfirmation = React.useCallback(() => {
+    removeStorage(CONFIRMATION_KEY);
     submissionRef.current = null;
     requestIdRef.current = { id: makeId(), payload: '' };
     setCheckoutStep('cart');
@@ -173,7 +191,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     removeLine,
     isCartOpen,
     openCart: () => setCartOpen(true),
-    closeCart: () => { if (!isSubmitting) setCartOpen(false); },
+    closeCart: () => {
+      if (isSubmitting) return;
+      if (checkoutStep === 'confirmation') removeStorage(CONFIRMATION_KEY);
+      setCartOpen(false);
+    },
     checkoutStep,
     goToCheckout: () => setCheckoutStep('checkout'),
     backToCart: () => setCheckoutStep('cart'),
@@ -183,6 +205,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     dismissConfirmation,
     storeOpen: storeStatus.open,
     reopensLabel: storeStatus.open ? '' : storeStatus.reopensLabel,
+    ordersPaused: !storeStatus.open && Boolean(storeStatus.paused),
   };
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

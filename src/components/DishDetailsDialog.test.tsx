@@ -190,6 +190,19 @@ describe('dish dialog and checkout UI', () => {
     await waitFor(() => expect(items()).toHaveLength(1));
     expect(items()[0]).toMatchObject({ unitPrice: 119, options: ['אופן הכנה: סלמון אפוי'] });
   });
+  it('re-displays the last order number after a refresh of the confirmation screen, without sending anything', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const order = { ...prepareOrder({ items: [{ ...getDish('kimchi'), productId: 'kimchi', customization: {}, quantity: 1, lineId: 'l1' }], customer: { name: 'לקוח בדיקה', phone: '0501234567', fulfillment: 'pickup', paymentMethod: 'cash' }, expectedSubtotal: 20 }, new Date('2026-11-08T10:00:00Z')), orderNumber: '007', orderId: 'order-uuid-1' };
+    localStorage.setItem('sushiwok:lastOrder:v1', JSON.stringify(order));
+    localStorage.setItem('sushiwok:confirmationOpen:v1', 'order-uuid-1');
+    harness();
+    expect(await screen.findByText('הזמנה #007')).toBeTruthy();
+    expect(fetchMock).not.toHaveBeenCalled();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'סגירה' }));
+    expect(localStorage.getItem('sushiwok:confirmationOpen:v1')).toBeNull();
+  });
   it.each(['roll', 'box', 'promo'])('preserves the %s configurator and supports notes', async (kind) => {
     harness(kind === 'roll' ? <BuildYourOwnDialog open onClose={() => {}} initialType="מאקי" /> : kind === 'box' ? <SushiBoxPickerDialog open onClose={() => {}} /> : <PromoBundleDialog open onClose={() => {}} />);
     const user = userEvent.setup();

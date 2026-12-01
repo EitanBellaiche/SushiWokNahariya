@@ -1,5 +1,5 @@
 import { BUSINESS } from '../data/business';
-import { NAHARIYA_DELIVERY_FEE, isDeliveryFeePending } from './delivery';
+import { isDeliveryFeePending } from './delivery';
 import { PAYMENT_METHOD_LABELS } from './payment';
 import type { CartLine, CustomerDetails, OrderSnapshot } from './types';
 
@@ -79,7 +79,7 @@ export function buildOrderWhatsAppLink(order: OrderSnapshot): string {
     parts.push(`*סה״כ מוצרים (ללא דמי משלוח): ₪${order.subtotal}*`);
   } else {
     if (order.deliveryFee > 0) {
-      parts.push(`*דמי משלוח (נהריה): ₪${NAHARIYA_DELIVERY_FEE}*`);
+      parts.push(`*דמי משלוח (נהריה): ₪${order.deliveryFee}*`);
     }
     parts.push(`*סה״כ לתשלום: ₪${order.total}*`);
   }

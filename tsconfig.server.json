@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["DOM", "DOM.Iterable", "ES2022"],
+    "types": ["node"],
+    "allowImportingTsExtensions": false
+  },
+  "include": ["server", "worker/src", "functions", "src/vite-env.d.ts"],
+  "exclude": ["**/*.test.ts"]
+}

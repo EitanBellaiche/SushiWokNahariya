@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build && vite build --ssr server/handler.ts --outDir dist-server",
+    "build": "tsc && vite build && vite build --ssr server/node.ts --outDir dist-server",
     "preview": "npm run start",
     "test": "vitest run",
     "start": "node server/index.mjs",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "admin:hash-password": "node scripts/hash-password.mjs"
   },
   "dependencies": {
     "@emotion/react": "^11.11.1",

@@ -1,15 +1,35 @@
 import React from 'react';
 import { getStoreStatus } from '../data/hours';
 import type { StoreStatus } from '../data/hours';
+import { applyScheduleState, resolveStoredState } from '../admin/state';
 
-/** Re-derives store open/closed status periodically so the UI updates live across an opening/closing boundary without a page refresh. */
+const REFRESH_MS = 2 * 60_000;
+
+/**
+ * Re-derives store open/closed status periodically so the UI updates live across
+ * an opening/closing boundary, and re-reads the admin's hours and pause switch
+ * so an open page notices "stop orders" without a refresh (the server enforces
+ * it immediately either way).
+ */
 export function useStoreStatus(): StoreStatus {
   const [status, setStatus] = React.useState<StoreStatus>(() => getStoreStatus());
 
   React.useEffect(() => {
     const tick = () => setStatus(getStoreStatus());
-    const id = setInterval(tick, 30_000);
-    return () => clearInterval(id);
+    const refresh = async () => {
+      try {
+        const response = await fetch('/api/state', { signal: AbortSignal.timeout(5000) });
+        if (response.ok) applyScheduleState(resolveStoredState((await response.json()).state));
+      } catch {
+        // Keep the last known schedule.
+      }
+      tick();
+    };
+    const onVisible = () => { if (document.visibilityState === 'visible') refresh(); };
+    const statusTimer = setInterval(tick, 30_000);
+    const refreshTimer = setInterval(refresh, REFRESH_MS);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { clearInterval(statusTimer); clearInterval(refreshTimer); document.removeEventListener('visibilitychange', onVisible); };
   }, []);
 
   return status;

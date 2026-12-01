@@ -16,6 +16,10 @@ import { TermsPage } from './pages/legal/TermsPage';
 import { CancellationsPage } from './pages/legal/CancellationsPage';
 import { AccessibilityPage } from './pages/legal/AccessibilityPage';
 import { useScrollToTopOnNavigate } from './hooks/useScrollToTopOnNavigate';
+import { SiteNotice } from './components/SiteNotice';
+
+// Loaded only when /admin is opened, so customers never download it.
+const AdminPage = React.lazy(() => import('./admin/AdminPage'));
 
 function skipToMainContent(event: React.MouseEvent) {
   // Handled here rather than by the #hash, which would add a router history entry.
@@ -50,6 +54,7 @@ function AppShell() {
         דילוג לתוכן הראשי
       </Box>
 
+      <SiteNotice />
       <Header />
 
       <Box id="main-content" tabIndex={-1} sx={{ '&:focus, &:focus-visible': { outline: 'none' } }}>
@@ -78,7 +83,10 @@ function App() {
         <CartProvider>
           <DishDetailsProvider>
             <BrowserRouter>
-              <AppShell />
+              <Routes>
+                <Route path="/admin" element={<React.Suspense fallback={null}><AdminPage /></React.Suspense>} />
+                <Route path="*" element={<AppShell />} />
+              </Routes>
             </BrowserRouter>
           </DishDetailsProvider>
         </CartProvider>

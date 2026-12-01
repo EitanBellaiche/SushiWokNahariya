@@ -1,5 +1,5 @@
 import { configuredLine } from '../src/dishes/configuration';
-import { getDeliveryFee } from '../src/cart/delivery';
+import { DELIVERY_SETTINGS, getDeliveryFee } from '../src/cart/delivery';
 import { isPaymentMethod } from '../src/cart/payment';
 import { getStoreStatus } from '../src/data/hours';
 import type { CustomerDetails, OrderSnapshot } from '../src/cart/types';
@@ -20,6 +20,8 @@ export function validateCustomer(input: unknown): CustomerDetails {
   const phone = text(source.phone, 30).replace(/[\s-]/g, '');
   if (name.length < 2 || !/^(0\d{8,9}|\+972\d{8,9})$/.test(phone)) throw new Error('נא להזין שם ומספר טלפון תקינים');
   if (source.fulfillment !== 'pickup' && source.fulfillment !== 'delivery') throw new Error('אופן קבלה לא תקין');
+  if (source.fulfillment === 'delivery' && !DELIVERY_SETTINGS.deliveryEnabled) throw new Error('משלוחים אינם זמינים כרגע. ניתן לבחור איסוף עצמי');
+  if (source.fulfillment === 'pickup' && !DELIVERY_SETTINGS.pickupEnabled) throw new Error('איסוף עצמי אינו זמין כרגע. ניתן לבחור משלוח');
   if (!isPaymentMethod(source.paymentMethod)) throw new Error('נא לבחור אמצעי תשלום');
   const delivery = source.fulfillment === 'delivery';
   if (delivery && (!text(source.address) || !['nahariya', 'other'].includes(String(source.deliveryZone)))) throw new Error('נא להזין כתובת ואזור משלוח');
@@ -30,8 +32,11 @@ export function validateCustomer(input: unknown): CustomerDetails {
   };
 }
 
-/** Server and dev middleware explicitly run in the restaurant's timezone. */
-export function prepareOrder(input: unknown, now = new Date(), orderNumber = `SW-${crypto.randomUUID()}`): OrderSnapshot {
+/**
+ * Validates and prices an order from the catalog (with admin changes already applied).
+ * The order number and id are assigned afterwards by the state store.
+ */
+export function prepareOrder(input: unknown, now = new Date(), orderNumber = ''): OrderSnapshot {
   if (!getStoreStatus(now).open) throw new Error('המסעדה סגורה להזמנות');
   const source = record(input);
   if (!Array.isArray(source.items) || source.items.length < 1 || source.items.length > 100) throw new Error('סל לא תקין');
@@ -45,6 +50,7 @@ export function prepareOrder(input: unknown, now = new Date(), orderNumber = `SW
   if (new Set(items.map((item) => item.lineId)).size !== items.length) throw new Error('פריט כפול בסל');
   const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
   if (typeof source.expectedSubtotal !== 'number' || source.expectedSubtotal !== subtotal) throw new Error('מחיר ההזמנה השתנה. חזרו לסל ועדכנו את המנות לפני השליחה');
+  if (subtotal < DELIVERY_SETTINGS.minOrder) throw new Error(`מינימום להזמנה הוא ₪${DELIVERY_SETTINGS.minOrder}`);
   const deliveryFee = getDeliveryFee(customer.fulfillment, customer.deliveryZone);
   return { orderNumber, createdAt: now.toISOString(), status: 'PENDING_CUSTOMER_SEND', items, subtotal, deliveryFee, total: subtotal + deliveryFee, customer };
 }

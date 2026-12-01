@@ -1,5 +1,9 @@
 /**
- * Store opening-hours logic. Rules (per BUSINESS.hoursWeekday/hoursWeekend):
+ * Store opening-hours logic. The weekly schedule below is the code default;
+ * the admin page can override it (and pause ordering) via `SCHEDULE`, which
+ * src/admin/state.ts updates in place on both the browser and the server.
+ *
+ * Default rules:
  *  - Sunday–Thursday: 11:00–23:00
  *  - Friday: closed all day
  *  - Saturday: opens ~30 min after Shabbat ends, until 23:00
@@ -19,17 +23,29 @@
 const NAHARIYA_LAT = 33.0095;
 const NAHARIYA_LON = 35.0925;
 
-const OPEN_HOUR = 11;
-const WEEKDAY_CLOSE_HOUR = 23;
-const SATURDAY_CLOSE_HOUR = 23;
-const SATURDAY_CLOSE_MINUTE = 0;
-
 /** tzeit hakochavim (~40 min after sunset) + the business's own 30-minute buffer. */
 const HAVDALAH_BUFFER_MINUTES = 70;
 
-export type StoreStatus = { open: true } | { open: false; reopensLabel: string };
+/** `open` is "HH:MM", or "shabbat" for "half an hour after Shabbat ends". `close` is "HH:MM" on the same day. */
+export type DayHours = { closed: boolean; open: string; close: string };
+
+/** Index 0 = Sunday … 6 = Saturday. */
+export const DEFAULT_WEEK: DayHours[] = [
+  ...Array.from({ length: 5 }, () => ({ closed: false, open: '11:00', close: '23:00' })),
+  { closed: true, open: '11:00', close: '14:00' },
+  { closed: false, open: 'shabbat', close: '23:00' },
+];
+
+export const SCHEDULE: { week: DayHours[]; ordersPaused: boolean; closedMessage: string } = {
+  week: DEFAULT_WEEK.map((day) => ({ ...day })),
+  ordersPaused: false,
+  closedMessage: '',
+};
+
+export type StoreStatus = { open: true } | { open: false; reopensLabel: string; paused?: boolean };
 
 const HEBREW_DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+const SHORT_DAY_NAMES = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'שבת'];
 
 const ISRAEL_CLOCK = new Intl.DateTimeFormat('en-US', {
   timeZone: 'Asia/Jerusalem',
@@ -108,34 +124,52 @@ function formatOpeningLabel(opens: Date, addDays: number): string {
   return `ביום ${HEBREW_DAY_NAMES[opens.getDay()]} ב-${time}`;
 }
 
+function parseHM(value: string): [number, number] {
+  const [h, m] = value.split(':').map(Number);
+  return [h, m];
+}
+
+/** Opening and closing instants for a calendar day (Israel local fields), or null when closed. */
+function dayWindow(day: Date): { opens: Date; closes: Date } | null {
+  const hours = SCHEDULE.week[day.getDay()];
+  if (!hours || hours.closed) return null;
+  const opens = hours.open === 'shabbat' ? getSaturdayOpeningTime(day) : atLocalTime(day, ...parseHM(hours.open));
+  const closes = atLocalTime(day, ...parseHM(hours.close));
+  return opens < closes ? { opens, closes } : null;
+}
+
 function nextOpeningLabel(now: Date): string {
   for (let addDays = 0; addDays <= 8; addDays += 1) {
-    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + addDays);
-    const dow = day.getDay();
-
-    let opens: Date | null = null;
-    if (dow >= 0 && dow <= 4) opens = atLocalTime(day, OPEN_HOUR);
-    else if (dow === 6) opens = getSaturdayOpeningTime(day);
-    // Friday (dow === 5): never opens.
-
-    if (opens && opens > now) return formatOpeningLabel(opens, addDays);
+    const window = dayWindow(new Date(now.getFullYear(), now.getMonth(), now.getDate() + addDays));
+    if (window && window.opens > now) return formatOpeningLabel(window.opens, addDays);
   }
   return '';
 }
 
 export function getStoreStatus(instant: Date = new Date()): StoreStatus {
+  if (SCHEDULE.ordersPaused) return { open: false, reopensLabel: '', paused: true };
   const now = inIsrael(instant);
-  const day = now.getDay(); // 0=Sunday ... 5=Friday, 6=Saturday
-
-  if (day >= 0 && day <= 4) {
-    const opens = atLocalTime(now, OPEN_HOUR);
-    const closes = atLocalTime(now, WEEKDAY_CLOSE_HOUR);
-    if (now >= opens && now < closes) return { open: true };
-  } else if (day === 6) {
-    const opens = getSaturdayOpeningTime(now);
-    const closes = atLocalTime(now, SATURDAY_CLOSE_HOUR, SATURDAY_CLOSE_MINUTE);
-    if (now >= opens && now < closes) return { open: true };
-  }
-
+  const window = dayWindow(now);
+  if (window && now >= window.opens && now < window.closes) return { open: true };
   return { open: false, reopensLabel: nextOpeningLabel(now) };
+}
+
+function dayLabel(hours: DayHours): string {
+  return hours.open === 'shabbat' ? `חצי שעה לאחר צאת השבת ועד ${hours.close}` : `${hours.open}–${hours.close}`;
+}
+
+/** Human-readable weekly hours, grouping consecutive days with the same hours; closed days are omitted. */
+export function formatWeeklyHours(week: DayHours[] = SCHEDULE.week): string {
+  const groups: { from: number; to: number; label: string }[] = [];
+  week.forEach((hours, index) => {
+    if (hours.closed) return;
+    const label = dayLabel(hours);
+    const last = groups[groups.length - 1];
+    if (last && last.to === index - 1 && last.label === label) last.to = index;
+    else groups.push({ from: index, to: index, label });
+  });
+  return groups.map(({ from, to, label }) => {
+    const days = from === to ? SHORT_DAY_NAMES[from] : `${SHORT_DAY_NAMES[from]}–${SHORT_DAY_NAMES[to]}`;
+    return `${days}: ${label}`;
+  }).join(' · ');
 }

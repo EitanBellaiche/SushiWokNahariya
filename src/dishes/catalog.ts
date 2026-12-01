@@ -29,7 +29,11 @@ const ingredients: Record<string, string[]> = {
   'rolls-royce': ['סלמון', 'טונה אדומה', 'דג לבן', 'אבוקדו', 'עירית', 'שומשום קלוי'],
 };
 
-export const dishes: Dish[] = [
+/** Rebuilt in place by rebuildCatalog() whenever admin changes are applied to the menu data. */
+export const dishes: Dish[] = [];
+
+function buildDishes(): Dish[] {
+  return [
   ...simpleCategories.flatMap((category) => category.items.map((item) => ({
     ...item,
     description: [item.description, category.subtitle].filter(Boolean).join('. ') || undefined,
@@ -49,7 +53,13 @@ export const dishes: Dish[] = [
   { id: 'promo-wok-roll', name: PROMO.text, price: `₪${PROMO.numericPrice}`, numericPrice: PROMO.numericPrice,
     description: 'מוקפץ לבחירה ורול I/O או פוטומאקי בהרכבה עצמית. חלבון, שדרוג לדג, מעטפות וציפויים בתוספת תשלום לפי התפריט.',
     image: IMAGES.promo, kind: 'promo' },
-];
+  ];
+}
+
+export function rebuildCatalog() {
+  dishes.splice(0, dishes.length, ...buildDishes());
+}
+rebuildCatalog();
 
 export function getDish(id: string): Dish {
   const dish = dishes.find((item) => item.id === id);
