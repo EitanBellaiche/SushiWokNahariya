@@ -7,7 +7,6 @@ import { PROMO } from '../data/business';
 import { COLORS } from '../theme';
 import { Reveal } from '../hooks/useReveal';
 import { PromoBundleDialog } from './PromoBundleDialog';
-import { ImageDisclaimer } from './MenuImage';
 import { useAccessibility } from '../accessibility/AccessibilityContext';
 
 // Native size of the supplied promo images — the box is locked to this
@@ -120,7 +119,6 @@ export function Promo() {
 
             {/* Real, visible ordering button — the promo images don't have a clickable CTA */}
             <Box sx={{ p: { xs: 1.75, md: 2.25 } }}>
-              <ImageDisclaimer plural sx={{ textAlign: 'center', mb: 1 }} />
               <Button
                 variant="contained"
                 color="primary"

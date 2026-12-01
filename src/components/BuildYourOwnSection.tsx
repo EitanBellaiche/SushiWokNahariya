@@ -7,7 +7,7 @@ import { COLORS } from '../theme';
 import { Reveal } from '../hooks/useReveal';
 import { SectionHeading } from './MenuSection';
 import { BuildYourOwnDialog } from './BuildYourOwnDialog';
-import { ImageDisclaimer, MenuImage } from './MenuImage';
+import { MenuImage } from './MenuImage';
 
 const BUILD_STEPS = ['בוחרים סוג רול', 'בוחרים את המילוי', 'משדרגים אם רוצים'];
 
@@ -51,8 +51,8 @@ function RollCard({ roll, index, onSelect }: { roll: RollPrice; index: number; o
           <Typography id={detailsId} sx={{ mt: 0.4, minHeight: '3em', fontSize: '0.78rem', lineHeight: 1.5, color: COLORS.textSecondary }}>{roll.description}</Typography>
         </Box>
         <Stack id={pricesId} spacing={1.1} divider={<Divider sx={{ borderColor: COLORS.surfaceBorder }} />}>
-          <RollPriceRow label="עם דג" price={roll.fish} hint={roll.singleChoice ? 'דג אחד לבחירה' : `דג אחד + עד ${roll.vegCountFish} ירקות`} />
-          <RollPriceRow label="צמחוני" price={roll.veggie} hint={roll.singleChoice ? 'ירק אחד לבחירה' : `עד ${roll.vegCountVeggie} ירקות לבחירה`} />
+          <RollPriceRow label="עם דג" price={roll.fish} hint={roll.singleChoice ? 'דג אחד לבחירה' : `דג אחד + עד ${roll.vegCountFish} תוספות`} />
+          <RollPriceRow label="צמחוני" price={roll.veggie} hint={roll.singleChoice ? 'תוספת אחת לבחירה' : `עד ${roll.vegCountVeggie} תוספות לבחירה`} />
         </Stack>
         <Stack direction="row" justifyContent="space-between" alignItems="center" gap={0.5}
           sx={{ mt: 'auto !important', pt: 1.5, color: COLORS.red }}>
@@ -110,14 +110,13 @@ export function BuildYourOwnSection() {
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }, gap: { xs: 1.25, sm: 2 } }}>
             {buildYourOwn.rollPrices.map((roll, index) => <RollCard key={roll.type} roll={roll} index={index} onSelect={() => openDialogFor(roll.type)} />)}
           </Box>
-          <ImageDisclaimer plural sx={{ mt: 1, textAlign: 'center' }} />
 
           <Box sx={{ mt: 2.5, p: { xs: 2, md: 2.5 }, border: `1px solid ${COLORS.surfaceBorder}`, borderRadius: '18px', bgcolor: COLORS.surface }}>
             <Typography component="h3" sx={{ fontSize: '1rem', fontWeight: 800, color: COLORS.white, mb: 0.5 }}>מה נכנס לרול שלכם?</Typography>
             <Typography sx={{ color: COLORS.textSecondary, fontSize: '0.8rem', mb: 2 }}>בוחרים את המרכיבים לפי הכמות שמופיעה בסוג הרול.</Typography>
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>
-              <ChoiceLine label="ירקות לבחירה" choices={buildYourOwn.vegetables} />
-              <ChoiceLine label="דגים לבחירה" choices={buildYourOwn.fish} />
+              <ChoiceLine label="תוספות לבחירה" choices={buildYourOwn.vegetables} />
+              <ChoiceLine label="דגים לבחירה" choices={buildYourOwn.fish.map((f) => f.price ? `${f.name} (+₪${f.price})` : f.name)} />
             </Box>
             <Divider sx={{ my: 2.25, borderColor: COLORS.surfaceBorder }} />
             <Stack direction="row" alignItems="baseline" flexWrap="wrap" gap={1} sx={{ mb: 1.5 }}>

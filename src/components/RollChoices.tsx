@@ -22,11 +22,11 @@ export function RollChoices({ value, onChange, promo, onTypeChange }: {
         <MenuItem value="veggie">צמחוני</MenuItem>
       </TextField>
       {value.base === 'fish' && <TextField select fullWidth label="בחירת דג" value={value.fish ?? ''} onChange={(e) => onChange({ ...value, fish: e.target.value })}>
-        {buildYourOwn.fish.map((f) => <MenuItem key={f} value={f}>{f}</MenuItem>)}
+        {buildYourOwn.fish.map((f) => <MenuItem key={f.name} value={f.name}>{f.name}{f.price ? ` (+₪${f.price})` : ''}</MenuItem>)}
       </TextField>}
       {(!roll.singleChoice || value.base === 'veggie') && <Box component="fieldset" sx={{ border: 0, p: 0, m: 0 }}>
         <Typography component="legend" sx={{ fontWeight: 700 }}>
-          {roll.singleChoice ? 'בחרו ירק אחד' : promo ? `בחרו ${limit} ירקות` : `בחרו עד ${limit} ירקות (לפחות אחד)`}
+          {roll.singleChoice ? 'בחרו תוספת אחת' : promo ? `בחרו ${limit} תוספות` : `בחרו עד ${limit} תוספות (לפחות אחת)`}
         </Typography>
         <FormGroup sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
           {buildYourOwn.vegetables.map((v) => <FormControlLabel key={v} label={v} control={<Checkbox

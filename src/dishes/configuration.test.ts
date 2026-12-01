@@ -8,12 +8,12 @@ const customized = () => configuredLine('pad-thai', { choice: 'עוף', removedI
 
 describe('dish configuration and cart persistence', () => {
   it.each(WOK_PROTEIN_CHOICES)('keeps the existing wok price for $name', (protein) => {
-    expect(configureDish('pad-thai', { choice: protein.name }).unitPrice).toBe(46 + protein.price);
+    expect(configureDish('pad-thai', { choice: protein.name }).unitPrice).toBe(52 + protein.price);
   });
   it('keeps free preparation and bundled drink/side choices', () => {
-    expect(configureDish('salmon-poke', { choice: 'סלמון אפוי' }).unitPrice).toBe(56);
+    expect(configureDish('salmon-poke', { choice: 'סלמון אפוי' }).unitPrice).toBe(59);
     const result = configureDish('kids-schnitzel', { drink: 'ענבים', side: 'צ׳יפס' });
-    expect(result.unitPrice).toBe(39);
+    expect(result.unitPrice).toBe(46);
     expect(result.options).toEqual(['שתייה: ענבים', 'תוספת: צ׳יפס']);
     expect(() => configureDish('kids-schnitzel', { drink: 'קוקה קולה', side: 'צ׳יפס' })).toThrow();
     expect(() => configureDish('salmon-poke', {})).toThrow();
@@ -32,7 +32,7 @@ describe('dish configuration and cart persistence', () => {
     dish.optionalAddons = [{ name: 'תוספת בדיקה בלבד', price: 10 }];
     try {
       const result = configureDish(dish.id, { choice: 'עוף', addons: ['תוספת בדיקה בלבד'] });
-      expect(result.unitPrice).toBe(66);
+      expect(result.unitPrice).toBe(72);
       expect(result.options).toContain('תוספת: תוספת בדיקה בלבד (+₪10)');
       expect(() => configureDish(dish.id, { choice: 'עוף', addons: ['תוספת בדיקה בלבד', 'תוספת בדיקה בלבד'] })).toThrow();
     } finally { delete dish.optionalAddons; }
@@ -41,9 +41,9 @@ describe('dish configuration and cart persistence', () => {
     const items = addCartLine([], customized(), 'line-1');
     const restored = restoreCart(JSON.stringify(items));
     expect(restored).toEqual(items);
-    expect(restored[0].unitPrice).toBe(56);
+    expect(restored[0].unitPrice).toBe(62);
     const edited = replaceCartLine(restored, 'line-1', configuredLine('pad-thai', { choice: 'בקר', removedIngredients: ['גזר'] }, 3, 'ללא חריף'));
-    expect(edited[0]).toMatchObject({ lineId: 'line-1', unitPrice: 61, quantity: 3, notes: 'ללא חריף', options: ['תוספת: בקר (+₪15)', 'ללא גזר'] });
+    expect(edited[0]).toMatchObject({ lineId: 'line-1', unitPrice: 67, quantity: 3, notes: 'ללא חריף', options: ['תוספת: בקר (+₪15)', 'ללא גזר'] });
     expect(items[0].notes).toBe('בלי חריף, לחתוך ל-10 יחידות');
   });
   it('keeps different customizations and different kitchen notes on separate lines', () => {
@@ -62,7 +62,7 @@ describe('dish configuration and cart persistence', () => {
     const a = configuredLine('spicy-tuna', { removedIngredients: ['מלפפון', 'שומשום'] }, 1);
     const b = configuredLine('spicy-tuna', { removedIngredients: ['שומשום', 'מלפפון'] }, 1);
     expect(addCartLine(addCartLine([], a, 'a'), b, 'b')).toHaveLength(1);
-    expect(restoreCart(JSON.stringify([{ ...customized(), unitPrice: 1, lineId: 'a' }]))[0].unitPrice).toBe(56);
+    expect(restoreCart(JSON.stringify([{ ...customized(), unitPrice: 1, lineId: 'a' }]))[0].unitPrice).toBe(62);
   });
   it('migrates existing v1 roll, protein, drink and box choices without dropping them', () => {
     const legacy = [
@@ -71,7 +71,7 @@ describe('dish configuration and cart persistence', () => {
       { productId: 'kids-schnitzel', options: ['תוספת: צ׳יפס', 'שתייה: ענבים'] },
       { productId: 'sushibox', options: dishes.filter((d) => ['crispy-roll', 'spicy-salmon', 'dragon-roll', 'rainbow-fish', 'sun-roll'].includes(d.id)).map((d, i) => `רול ${i + 1}: ${d.name}`) },
     ];
-    expect(legacy.map((l) => configureDish(l.productId, legacyCustomization(l)).unitPrice)).toEqual([49, 61, 39, 249]);
+    expect(legacy.map((l) => configureDish(l.productId, legacyCustomization(l)).unitPrice)).toEqual([54, 67, 46, 249]);
   });
   it.each(buildYourOwn.rollPrices)('keeps the fish and veggie pricing and limits of $type', (roll) => {
     const fish = { ...defaultRoll(roll.type), vegetables: roll.singleChoice ? [] : ['אבוקדו'] };
@@ -83,7 +83,7 @@ describe('dish configuration and cart persistence', () => {
   it('keeps the existing promo price and upgrade rules', () => {
     const c = { wokId: 'pad-thai', protein: 'צמחוני / ללא תוספת', roll: { ...defaultRoll('I/O', 'veggie'), vegetables: ['אבוקדו', 'מלפפון', 'בטטה'] } };
     expect(configureDish('promo-wok-roll', c).unitPrice).toBe(69);
-    expect(configureDish('promo-wok-roll', { ...c, protein: 'בקר', roll: { ...defaultRoll('I/O'), vegetables: ['אבוקדו', 'מלפפון'], wrap: 'טונה', coating: 'טיגון פנקו' } }).unitPrice).toBe(105);
+    expect(configureDish('promo-wok-roll', { ...c, protein: 'בקר', roll: { ...defaultRoll('I/O'), vegetables: ['אבוקדו', 'מלפפון'], wrap: 'טונה', coating: 'טיגון פנקו' } }).unitPrice).toBe(106);
     expect(() => configureDish('promo-wok-roll', { ...c, roll: { ...c.roll, vegetables: ['אבוקדו'] } })).toThrow();
     expect(() => configureDish('promo-wok-roll', { ...c, roll: { ...c.roll, type: 'מאקי' } })).toThrow();
   });

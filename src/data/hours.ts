@@ -2,7 +2,7 @@
  * Store opening-hours logic. Rules (per BUSINESS.hoursWeekday/hoursWeekend):
  *  - Sunday–Thursday: 11:00–23:00
  *  - Friday: closed all day
- *  - Saturday: opens ~30 min after Shabbat ends, until 23:30
+ *  - Saturday: opens ~30 min after Shabbat ends, until 23:00
  *
  * Shabbat's end time shifts throughout the year with sunset, so it isn't a
  * fixed hour — it's approximated here as sunset (computed astronomically for
@@ -22,7 +22,7 @@ const NAHARIYA_LON = 35.0925;
 const OPEN_HOUR = 11;
 const WEEKDAY_CLOSE_HOUR = 23;
 const SATURDAY_CLOSE_HOUR = 23;
-const SATURDAY_CLOSE_MINUTE = 30;
+const SATURDAY_CLOSE_MINUTE = 0;
 
 /** tzeit hakochavim (~40 min after sunset) + the business's own 30-minute buffer. */
 const HAVDALAH_BUFFER_MINUTES = 70;

@@ -72,11 +72,11 @@ export function MenuImage({ src, alt, size = 72, aspectRatio, rounded = 2.5, eag
   );
 }
 
-/** Legal notice shown next to food photography, so customers know the photo isn't a promise of the exact dish. */
-export function ImageDisclaimer({ plural = false, sx }: { plural?: boolean; sx?: SxProps<Theme> }) {
+/** The single photo notice, shown once at the bottom of the menu (not on individual dish photos). */
+export function ImageDisclaimer({ sx }: { sx?: SxProps<Theme> }) {
   return (
     <Typography sx={{ fontSize: '0.75rem', color: COLORS.textSecondary, ...(sx as object) }}>
-      {plural ? 'התמונות להמחשה בלבד' : 'התמונה להמחשה בלבד'}
+      התמונות להמחשה בלבד
     </Typography>
   );
 }

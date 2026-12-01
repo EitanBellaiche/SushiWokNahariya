@@ -8,11 +8,16 @@ export type Dish = MenuItem & { kind?: 'roll' | 'box' | 'promo'; rollType?: stri
 // compositions stay unspecified; they are never inferred from a photograph.
 const ingredients: Record<string, string[]> = {
   'crispy-sweet-potato': ['בטטה', 'טמפורה', 'ספייסי מיונז', 'טריאקי'],
+  edamame: ['פולי סויה', 'לימון', 'מלח גס'],
+  'tempura-mushrooms': ['פטריות', 'טמפורה', 'טריאקי', 'בצל ירוק', 'שומשום קלוי'],
+  'crispy-cucumber-chicken': ['עוף', 'מלפפון', 'בוטנים', 'רוטב חמאת בוטנים'],
   'salmon-poke': ['טרטר סלמון', 'אבוקדו', 'בטטה', 'מלפפון', 'בצל ירוק', 'שומשום'],
   'tuna-poke': ['טרטר טונה אדומה', 'אבוקדו', 'בטטה', 'מלפפון', 'בצל ירוק', 'שומשום'],
-  'pad-thai': ['אטריות אורז', 'ביצה', 'כרוב', 'גזר', 'בצל ירוק', 'לימון'],
+  'pad-thai': ['אטריות אורז', 'רוטב פאד תאי', 'ביצה', 'כרוב', 'גזר', 'בצל ירוק', 'נבטים', 'לימון', 'בוטנים'],
   'smoky-noodles': ['אטריות חיטה', 'פטריות', 'כרוב', 'גזר', 'בצל ירוק'],
   'fried-rice': ['אורז אסייתי', 'פטריות', 'ביצה', 'כרוב', 'גזר', 'בצל ירוק'],
+  'mushroom-noodles': ['אטריות ביצים', 'פטריות פורטובלו', 'שמפיניון', 'שיטאקי', 'סויה', 'שום', 'ג׳ינג׳ר', 'בצל ירוק'],
+  'spicy-wok': ['אטריות חיטה', 'פלפלים צבעוניים', 'כרוב', 'גזר', 'בצל ירוק', 'נבטים', 'צ׳ילי אסייתי'],
   'crispy-roll': ['סלמון', 'אבוקדו', 'בטטה', 'טמפורה', 'פנקו'],
   'spicy-salmon': ['בטטה', 'אבוקדו', 'מלפפון', 'טרטר סלמון', 'עירית'],
   'dragon-roll': ['סלמון נא', 'אבוקדו', 'בטטה', 'ספייסי מיונז'],
@@ -31,7 +36,7 @@ export const dishes: Dish[] = [
     ingredients: item.ingredients ?? ingredients[item.id],
     // Coatings, fish and a dish's base aren't offered as removable by default.
     removableIngredients: item.removableIngredients ?? (ingredients[item.id] ?? []).filter((name) =>
-      ['אבוקדו', 'בטטה', 'מלפפון', 'בצל ירוק', 'שומשום', 'שומשום קלוי', 'עירית', 'גזר', 'כרוב', 'פטריות', 'לימון', 'קנפיו', 'ביצה'].includes(name)),
+      ['אבוקדו', 'בטטה', 'מלפפון', 'בצל ירוק', 'שומשום', 'שומשום קלוי', 'עירית', 'גזר', 'כרוב', 'פטריות', 'לימון', 'קנפיו', 'ביצה', 'נבטים', 'בוטנים'].includes(name)),
   }))),
   ...combos.items.map((item) => ({ ...item, description: item.bullets.join('\n') })),
   ...partyTrays.items.map((item) => ({ ...item, description: `${item.description}. ${partyTrays.intro}` })),
@@ -39,7 +44,7 @@ export const dishes: Dish[] = [
   ...buildYourOwn.rollPrices.map((roll): Dish => ({
     id: `build-${roll.type}`, name: `${roll.type} (הרכבה אישית)`, kind: 'roll', rollType: roll.type,
     price: `דג ₪${roll.fish} · צמחוני ₪${roll.veggie}`, image: roll.image ?? IMAGES.buildYourOwnHero,
-    description: [roll.description, roll.singleChoice ? 'בחרו מרכיב אחד: דג או ירק' : `דג: 1 דג ועד ${roll.vegCountFish} ירקות. צמחוני: עד ${roll.vegCountVeggie} ירקות.`].filter(Boolean).join('. '),
+    description: [roll.description, roll.singleChoice ? 'בחרו מרכיב אחד: דג או תוספת' : `דג: 1 דג ועד ${roll.vegCountFish} תוספות. צמחוני: עד ${roll.vegCountVeggie} תוספות.`].filter(Boolean).join('. '),
   })),
   { id: 'promo-wok-roll', name: PROMO.text, price: `₪${PROMO.numericPrice}`, numericPrice: PROMO.numericPrice,
     description: 'מוקפץ לבחירה ורול I/O או פוטומאקי בהרכבה עצמית. חלבון, שדרוג לדג, מעטפות וציפויים בתוספת תשלום לפי התפריט.',

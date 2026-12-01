@@ -26,6 +26,11 @@ export function normalizeCustomization(input: unknown): DishCustomization {
   for (const [key, value] of Object.entries(source)) {
     if (value === undefined) continue;
     if (['removedIngredients', 'addons', 'rollIds'].includes(key)) result[key] = stringList(value).sort();
+    else if (key === 'units') {
+      // Repeats are meaningful here (e.g. 2 × beef), so only the order is normalized.
+      check(Array.isArray(value) && value.length <= 30 && value.every((v) => typeof v === 'string' && v.length <= 150), 'בחירה לא תקינה');
+      result[key] = [...value].sort();
+    }
     else if (['choice', 'drink', 'side', 'wokId', 'protein'].includes(key)) {
       check(typeof value === 'string' && value.length <= 150, 'בחירה לא תקינה');
       result[key] = value;
@@ -42,7 +47,7 @@ export function normalizeCustomization(input: unknown): DishCustomization {
 }
 
 export function defaultRoll(type: string, base: 'fish' | 'veggie' = 'fish'): RollSelection {
-  return { type, base, fish: base === 'fish' ? buildYourOwn.fish[0] : undefined, vegetables: [] };
+  return { type, base, fish: base === 'fish' ? buildYourOwn.fish[0].name : undefined, vegetables: [] };
 }
 
 function configureRoll(roll: RollSelection | undefined, promo: boolean, partial: boolean) {
@@ -50,22 +55,24 @@ function configureRoll(roll: RollSelection | undefined, promo: boolean, partial:
   const definition = buildYourOwn.rollPrices.find((r) => r.type === roll.type);
   check(definition && (!promo || ['I/O', 'פוטומאקי'].includes(roll.type)), 'סוג רול לא תקין');
   const fish = roll.base === 'fish';
-  check(!roll.fish || (fish && buildYourOwn.fish.includes(roll.fish)), 'בחירת דג לא תקינה');
+  const fishChoice = roll.fish ? buildYourOwn.fish.find((f) => f.name === roll.fish) : undefined;
+  check(!roll.fish || (fish && fishChoice), 'בחירת דג לא תקינה');
   check(partial || !fish || roll.fish, 'יש לבחור דג');
-  check(roll.vegetables.every((v) => buildYourOwn.vegetables.includes(v)), 'בחירת ירקות לא תקינה');
+  check(roll.vegetables.every((v) => buildYourOwn.vegetables.includes(v)), 'בחירת תוספות לא תקינה');
   if (definition.singleChoice) {
     check(fish ? roll.vegetables.length === 0 : (partial || roll.vegetables.length === 1), 'במאקי יש לבחור מרכיב אחד');
     check(roll.vegetables.length <= 1, 'במאקי יש לבחור מרכיב אחד');
   } else {
     const limit = (fish ? definition.vegCountFish : definition.vegCountVeggie) ?? 0;
-    check(roll.vegetables.length <= limit, 'נבחרו יותר מדי ירקות');
-    check(partial || (promo ? roll.vegetables.length === limit : roll.vegetables.length > 0), promo ? `יש לבחור ${limit} ירקות` : 'יש לבחור לפחות ירק אחד');
+    check(roll.vegetables.length <= limit, 'נבחרו יותר מדי תוספות');
+    check(partial || (promo ? roll.vegetables.length === limit : roll.vegetables.length > 0), promo ? `יש לבחור ${limit} תוספות` : 'יש לבחור לפחות תוספת אחת');
   }
   const options: string[] = [];
   if (!definition.singleChoice) options.push(`בסיס${promo ? ' רול' : ''}: ${fish ? 'דג' : 'צמחוני'}`);
-  if (fish && roll.fish) options.push(`דג: ${roll.fish}`);
-  if (roll.vegetables.length) options.push(`${definition.singleChoice ? 'ירק' : 'ירקות'}: ${roll.vegetables.join(', ')}`);
-  let price = fish ? definition.fish : definition.veggie;
+  if (fish && fishChoice) options.push(`דג: ${fishChoice.name}${fishChoice.price ? ` (+₪${fishChoice.price})` : ''}`);
+  if (roll.vegetables.length) options.push(`${definition.singleChoice ? 'תוספת' : 'תוספות'}: ${roll.vegetables.join(', ')}`);
+  // The fish surcharge is added exactly once, on top of the roll's fish price.
+  let price = (fish ? definition.fish : definition.veggie) + (fishChoice?.price ?? 0);
   if (promo) price -= definition.veggie;
   for (const [key, choices, label] of [
     ['wrap', buildYourOwn.wraps, 'מעטפה'], ['coating', buildYourOwn.coatings, 'ציפוי'],
@@ -83,7 +90,7 @@ function configureRoll(roll: RollSelection | undefined, promo: boolean, partial:
 export function configureDish(productId: string, input: unknown, partial = false) {
   const dish = getDish(productId);
   const c = normalizeCustomization(input);
-  const allowed = dish.kind === 'roll' ? ['roll'] : dish.kind === 'promo' ? ['roll', 'wokId', 'protein'] : dish.kind === 'box' ? ['rollIds'] : ['removedIngredients', 'addons', 'choice', 'drink', 'side'];
+  const allowed = dish.kind === 'roll' ? ['roll'] : dish.kind === 'promo' ? ['roll', 'wokId', 'protein'] : dish.kind === 'box' ? ['rollIds'] : ['removedIngredients', 'addons', 'choice', 'drink', 'side', 'units'];
   check(Object.keys(c).every((key) => allowed.includes(key)), 'בחירה אינה מתאימה למנה');
   let unitPrice = dish.numericPrice ?? 0;
   const options: string[] = [];
@@ -122,6 +129,15 @@ export function configureDish(productId: string, input: unknown, partial = false
       check((partial && !c.side) || dish.sideChoices.includes(c.side ?? ''), 'נא לבחור תוספת');
       if (c.side) options.push(`תוספת: ${c.side}`);
     } else check(!c.side, 'בחירת תוספת אינה מתאימה למנה');
+    if (dish.unitChoices) {
+      const { label, count, options: allowed } = dish.unitChoices;
+      const units = c.units ?? [];
+      check(units.length <= count && units.every((u) => allowed.includes(u)), `בחירת ${label} לא תקינה`);
+      check(partial || units.length === count, `יש לבחור ${label} לכל ${count} היחידות`);
+      // Listed in the dish's own option order, with a count per filling.
+      const summary = allowed.filter((o) => units.includes(o)).map((o) => `${o} ×${units.filter((u) => u === o).length}`);
+      if (summary.length) options.push(`${label}: ${summary.join(', ')}`);
+    } else check(!c.units, 'בחירה אינה מתאימה למנה');
     for (const removed of c.removedIngredients ?? []) {
       check(dish.removableIngredients?.includes(removed), 'לא ניתן להסיר מרכיב זה מהמנה');
       options.push(`ללא ${removed}`);
@@ -148,9 +164,12 @@ export function legacyCustomization(line: Pick<CartLine, 'productId' | 'options'
   const value = (label: string) => line.options.find((s) => s.startsWith(`${label}: `))?.slice(label.length + 2).replace(/ \(\+₪[\d.]+\)$/, '');
   if (dish.kind === 'roll' || dish.kind === 'promo') {
     const baseLabel = value(dish.kind === 'promo' ? 'בסיס רול' : 'בסיס');
+    // v1 carts labelled fillings "ירק"/"ירקות"; current lines use "תוספת"/"תוספות".
+    const single = value('ירק') ?? (dish.kind === 'roll' ? value('תוספת') : undefined);
+    const several = value('ירקות') ?? value('תוספות');
     return {
-      roll: { type: dish.rollType ?? value('סוג רול') ?? '', base: baseLabel === 'צמחוני' || value('ירק') ? 'veggie' : 'fish',
-        fish: value('דג'), vegetables: value('ירק') ? [value('ירק')!] : value('ירקות')?.split(', ') ?? [], wrap: value('מעטפה'), coating: value('ציפוי') },
+      roll: { type: dish.rollType ?? value('סוג רול') ?? '', base: baseLabel === 'צמחוני' || single ? 'veggie' : 'fish',
+        fish: value('דג'), vegetables: single ? [single] : several?.split(', ') ?? [], wrap: value('מעטפה'), coating: value('ציפוי') },
       ...(dish.kind === 'promo' ? { wokId: wok.items.find((w) => w.name === value('מוקפץ'))?.id, protein: value('תוספת חלבון') } : {}),
     };
   }

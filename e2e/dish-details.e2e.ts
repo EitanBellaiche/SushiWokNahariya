@@ -28,7 +28,7 @@ test('dish card, live price, focus, internal scrolling and menu position', async
   await page.getByRole('option', { name: /^עוף/ }).click();
   await dialog.getByRole('checkbox', { name: 'ללא בצל ירוק' }).check();
   await dialog.getByRole('textbox', { name: 'בקשות מיוחדות למנה' }).fill('בלי חריף');
-  await expect(dialog.getByRole('button', { name: /הוסף לסל.*₪56/ })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: /הוסף לסל.*₪62/ })).toBeVisible();
   const footer = await dialog.getByRole('button', { name: /הוסף לסל/ }).boundingBox();
   expect(footer!.y + footer!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
   await page.keyboard.press('Escape');
@@ -43,7 +43,7 @@ test('customizations and notes survive cart editing and a page reload', async ({
   let dialog = page.getByRole('dialog', { name: 'ספייסי סלמון (8 יח׳)', exact: true });
   await dialog.getByRole('checkbox', { name: 'ללא מלפפון' }).check();
   await dialog.getByRole('textbox', { name: 'בקשות מיוחדות למנה' }).fill('לחתוך ל-10 יחידות');
-  await dialog.getByRole('button', { name: /הוסף לסל.*₪52/ }).click();
+  await dialog.getByRole('button', { name: /הוסף לסל.*₪56/ }).click();
   await expect(dialog).toBeHidden();
   await page.reload();
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('sushiwok:cart:v1')!));
@@ -57,12 +57,12 @@ test('customizations and notes survive cart editing and a page reload', async ({
   await expect(dialog.getByRole('checkbox', { name: 'ללא מלפפון' })).toBeChecked();
   await expect(dialog.getByRole('textbox', { name: 'בקשות מיוחדות למנה' })).toHaveValue('לחתוך ל-10 יחידות');
   await dialog.getByRole('textbox', { name: 'בקשות מיוחדות למנה' }).fill('בלי חריף');
-  await dialog.getByRole('button', { name: /שמירת השינויים.*₪52/ }).click();
+  await dialog.getByRole('button', { name: /שמירת השינויים.*₪56/ }).click();
   await expect(dialog).toBeHidden();
   const edited = await page.evaluate(() => JSON.parse(localStorage.getItem('sushiwok:cart:v1')!));
   expect(edited[0].lineId).toBe(stored[0].lineId);
   expect(edited[0].notes).toBe('בלי חריף');
-  expect(edited[0].unitPrice).toBe(52);
+  expect(edited[0].unitPrice).toBe(56);
 });
 
 test('closed-store browsing keeps ordering blocked', async ({ page }) => {
@@ -78,14 +78,14 @@ test('production API derives prices and preserves notes', async ({ request }) =>
   const body = {
     requestId: crypto.randomUUID(),
     items: [{ ...configuredLine('pad-thai', { choice: 'עוף', removedIngredients: ['גזר'] }, 1, 'בלי חריף'), lineId: 'browser-test', unitPrice: 1 }],
-    customer: { name: 'בדיקת מערכת', phone: '0501234567', fulfillment: 'pickup', paymentMethod: 'cash' }, expectedSubtotal: 56,
+    customer: { name: 'בדיקת מערכת', phone: '0501234567', fulfillment: 'pickup', paymentMethod: 'cash' }, expectedSubtotal: 62,
   };
   for (const endpoint of ['/api/orders', 'http://127.0.0.1:4177/api/orders']) {
   const response = await request.post(endpoint, { data: body });
   const result = await response.json();
   if (getStoreStatus().open) {
     expect(response.status()).toBe(200);
-    expect(result.total).toBe(56);
+    expect(result.total).toBe(62);
     expect(result.items[0].notes).toBe('בלי חריף');
     expect(result.items[0].options).toContain('ללא גזר');
   } else {
@@ -93,4 +93,32 @@ test('production API derives prices and preserves notes', async ({ request }) =>
     expect(result.error).toBe('המסעדה סגורה להזמנות');
   }
   }
+});
+
+test('new dishes, gyoza fillings, a single photo notice and the updated address', async ({ page }, testInfo) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  for (const name of ['אדממה', 'פטריות בטמפורה', 'גיוזה (4 יח׳)', 'קריספי מלפפון ועוף', 'נודלס פטריות', 'ספייסי ווק']) {
+    await expect(page.getByRole('button', { name: `פרטים והתאמה: ${name}`, exact: true })).toBeVisible();
+  }
+  await expect(page.getByText('התמונה להמחשה בלבד')).toHaveCount(0);
+  await expect(page.getByText('התמונות להמחשה בלבד', { exact: true })).toHaveCount(1);
+
+  const card = page.getByRole('button', { name: 'פרטים והתאמה: גיוזה (4 יח׳)', exact: true });
+  await card.click();
+  const dialog = page.getByRole('dialog', { name: 'גיוזה (4 יח׳)', exact: true });
+  await dialog.getByRole('button', { name: 'הוסף מילוי בקר' }).click();
+  await dialog.getByRole('button', { name: 'הוסף מילוי בקר' }).click();
+  await dialog.getByRole('button', { name: 'הוסף מילוי עוף' }).click();
+  await dialog.getByRole('button', { name: 'הוסף מילוי בטטה' }).click();
+  await expect(dialog.getByRole('button', { name: 'הוסף מילוי פטריות' })).toBeDisabled();
+  await page.screenshot({ path: `/tmp/sushi-gyoza-${testInfo.project.name}.png` });
+  await dialog.getByRole('button', { name: /הוסף לסל.*₪39/ }).click();
+  await expect(dialog).toBeHidden();
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('sushiwok:cart:v1')!));
+  expect(stored[0]).toMatchObject({ productId: 'gyoza', unitPrice: 39, options: ['מילוי: בקר ×2, עוף ×1, בטטה ×1'] });
+
+  await page.goto('/accessibility');
+  await expect(page.getByText(/הרצל 65, נהריה/).first()).toBeVisible();
+  expect(errors).toEqual([]);
 });

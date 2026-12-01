@@ -76,7 +76,7 @@ describe('dish dialog and checkout UI', () => {
     await user.click(screen.getByRole('checkbox', { name: 'ללא בצל ירוק' }));
     await user.type(screen.getByRole('textbox', { name: 'בקשות מיוחדות למנה' }), 'בלי חריף');
     await user.click(screen.getByRole('button', { name: 'הוסף כמות' }));
-    await user.click(screen.getByRole('button', { name: /הוסף לסל.*₪112/ }));
+    await user.click(screen.getByRole('button', { name: /הוסף לסל.*₪124/ }));
     await waitFor(() => expect(items()).toHaveLength(1));
     const lineId = items()[0].lineId;
     await user.click(screen.getByRole('button', { name: 'פתיחת הסל לבדיקה' }));
@@ -86,8 +86,8 @@ describe('dish dialog and checkout UI', () => {
     expect((within(dialog).getByRole('checkbox', { name: 'ללא בצל ירוק' }) as HTMLInputElement).checked).toBe(true);
     expect(within(dialog).getByRole('combobox', { name: 'בחירת תוספת (חובה)' }).textContent).toContain('עוף');
     await choose(user, 'בחירת תוספת (חובה)', /^בקר/);
-    await user.click(screen.getByRole('button', { name: /שמירת השינויים.*₪122/ }));
-    await waitFor(() => expect(items()[0].unitPrice).toBe(61));
+    await user.click(screen.getByRole('button', { name: /שמירת השינויים.*₪134/ }));
+    await waitFor(() => expect(items()[0].unitPrice).toBe(67));
     expect(items()[0]).toMatchObject({ lineId, quantity: 2, notes: 'בלי חריף', customization: { choice: 'בקר', removedIngredients: ['בצל ירוק'] } });
     expect(JSON.parse(localStorage.getItem('sushiwok:cart:v1')!)).toEqual(items());
   });
@@ -95,7 +95,7 @@ describe('dish dialog and checkout UI', () => {
     harness();
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'פרטים והתאמה: פאד תאי' }));
-    await user.click(await screen.findByRole('button', { name: /הוסף לסל.*₪46/ }));
+    await user.click(await screen.findByRole('button', { name: /הוסף לסל.*₪52/ }));
     expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'נא לבחור תוספת');
     expect(items()).toHaveLength(0);
     await user.keyboard('{Escape}');
@@ -122,7 +122,7 @@ describe('dish dialog and checkout UI', () => {
     for (const note of ['בלי מלפפון', 'לחתוך ל-10 יחידות']) {
       await user.click(screen.getByRole('button', { name: 'פרטים והתאמה: ספייסי סלמון (8 יח׳)' }));
       await user.type(await screen.findByRole('textbox', { name: 'בקשות מיוחדות למנה' }), note);
-      await user.click(screen.getByRole('button', { name: /הוסף לסל.*₪52/ }));
+      await user.click(screen.getByRole('button', { name: /הוסף לסל.*₪56/ }));
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     }
     expect(items()).toHaveLength(2);
@@ -136,7 +136,7 @@ describe('dish dialog and checkout UI', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(items()).toHaveLength(0);
     const order = JSON.parse(localStorage.getItem('sushiwok:lastOrder:v1')!);
-    expect(order.total).toBe(104);
+    expect(order.total).toBe(112);
     expect(order.items.map((line: { notes: string }) => line.notes)).toEqual(['בלי מלפפון', 'לחתוך ל-10 יחידות']);
     const message = new URL(target.location.href).searchParams.get('text');
     expect(message).toContain('בקשות מיוחדות למנה: בלי מלפפון');
@@ -151,7 +151,7 @@ describe('dish dialog and checkout UI', () => {
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'פרטים והתאמה: ספייסי סלמון (8 יח׳)' }));
     await user.type(await screen.findByRole('textbox', { name: 'בקשות מיוחדות למנה' }), 'בלי חריף');
-    await user.click(screen.getByRole('button', { name: /הוסף לסל.*₪52/ }));
+    await user.click(screen.getByRole('button', { name: /הוסף לסל.*₪56/ }));
     await user.click(screen.getByRole('button', { name: 'פתיחת הסל לבדיקה' }));
     await user.click(await screen.findByRole('button', { name: 'מעבר לפרטי הזמנה' }));
     await user.type(screen.getByRole('textbox', { name: 'שם מלא' }), 'לקוח בדיקה');
@@ -162,6 +162,33 @@ describe('dish dialog and checkout UI', () => {
     expect(items()[0].notes).toBe('בלי חריף');
     expect(target.close).toHaveBeenCalledOnce();
     expect(localStorage.getItem('sushiwok:lastOrder:v1')).toBeNull();
+  });
+  it('requires exactly 4 gyoza fillings, allows repeats, and carries them into the cart', async () => {
+    harness(<MenuRow item={getDish('gyoza')} />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'פרטים והתאמה: גיוזה (4 יח׳)' }));
+    const dialog = await screen.findByRole('dialog', { name: 'גיוזה (4 יח׳)' });
+    await user.click(within(dialog).getByRole('button', { name: /הוסף לסל.*₪39/ }));
+    expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'יש לבחור מילוי לכל 4 היחידות');
+    for (let i = 0; i < 3; i += 1) await user.click(within(dialog).getByRole('button', { name: 'הוסף מילוי בקר' }));
+    await user.click(within(dialog).getByRole('button', { name: 'הוסף מילוי פטריות' }));
+    expect((within(dialog).getByRole('button', { name: 'הוסף מילוי עוף' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(within(dialog).getByText(/נבחרו 4\/4/)).toBeTruthy();
+    await user.click(within(dialog).getByRole('button', { name: /הוסף לסל.*₪39/ }));
+    await waitFor(() => expect(items()).toHaveLength(1));
+    expect(items()[0]).toMatchObject({ productId: 'gyoza', unitPrice: 39, options: ['מילוי: בקר ×3, פטריות ×1'] });
+  });
+  it('asks for raw or baked salmon on the salmon combo and shows it in the cart', async () => {
+    harness(<MenuRow item={getDish('salmon-combo')} />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'פרטים והתאמה: קומבינציית סלמון (18 יח׳)' }));
+    await screen.findByRole('dialog', { name: 'קומבינציית סלמון (18 יח׳)' });
+    await user.click(screen.getByRole('button', { name: /הוסף לסל.*₪119/ }));
+    expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'נא לבחור אופן הכנה');
+    await choose(user, 'בחירת אופן הכנה (חובה)', /^סלמון אפוי/);
+    await user.click(screen.getByRole('button', { name: /הוסף לסל.*₪119/ }));
+    await waitFor(() => expect(items()).toHaveLength(1));
+    expect(items()[0]).toMatchObject({ unitPrice: 119, options: ['אופן הכנה: סלמון אפוי'] });
   });
   it.each(['roll', 'box', 'promo'])('preserves the %s configurator and supports notes', async (kind) => {
     harness(kind === 'roll' ? <BuildYourOwnDialog open onClose={() => {}} initialType="מאקי" /> : kind === 'box' ? <SushiBoxPickerDialog open onClose={() => {}} /> : <PromoBundleDialog open onClose={() => {}} />);
@@ -174,7 +201,7 @@ describe('dish dialog and checkout UI', () => {
       await choose(user, 'בסיס הרול', /^צמחוני/);
       await user.click(screen.getByRole('checkbox', { name: 'אבוקדו' }));
       expect((screen.getByRole('checkbox', { name: 'מלפפון' }) as HTMLInputElement).disabled).toBe(true);
-      expect(screen.getByRole('button', { name: /הוסף לסל.*₪20/ })).toBeTruthy();
+      expect(screen.getByRole('button', { name: /הוסף לסל.*₪23/ })).toBeTruthy();
     } else if (kind === 'box') {
       for (const checkbox of within(dialog).getAllByRole('checkbox').slice(0, 5)) await user.click(checkbox);
       expect((within(dialog).getAllByRole('checkbox')[5] as HTMLInputElement).disabled).toBe(true);

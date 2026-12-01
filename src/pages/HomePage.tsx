@@ -10,6 +10,7 @@ import { BuildYourOwnSection } from '../components/BuildYourOwnSection';
 import { PartyTraysSection } from '../components/PartyTraysSection';
 import { CompactMenuSection } from '../components/CompactMenuSection';
 import { WhyOrderSection } from '../components/WhyOrderSection';
+import { ImageDisclaimer } from '../components/MenuImage';
 import { useActiveSection } from '../hooks/useActiveSection';
 import { specials, wok, poke, starters, kids, nigiri, combos, sushiBox, buildYourOwn, partyTrays, sauces, drinks, navCategories } from '../data/menu';
 import { COLORS } from '../theme';
@@ -65,6 +66,7 @@ export function HomePage() {
         <CategoryShortcuts />
 
         {navCategories.map((cat) => sectionRenderers[cat.id]?.())}
+        <ImageDisclaimer sx={{ textAlign: 'center', px: 2.5, pb: 2 }} />
         <WhyOrderSection />
       </Box>
     </Box>

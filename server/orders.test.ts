@@ -9,8 +9,8 @@ function payload() {
   return {
     requestId: crypto.randomUUID(),
     items: [{ ...configuredLine('pad-thai', { choice: 'עוף', removedIngredients: ['בצל ירוק'] }, 2, 'בלי חריף, לחתוך ל-10 יחידות'), lineId: 'line-1' }],
-    customer: { name: 'לקוח בדיקה', phone: '0501234567', fulfillment: 'delivery', address: 'כליל החורש 7', deliveryZone: 'nahariya', paymentMethod: 'credit' },
-    expectedSubtotal: 112,
+    customer: { name: 'לקוח בדיקה', phone: '0501234567', fulfillment: 'delivery', address: 'הרצל 65', deliveryZone: 'nahariya', paymentMethod: 'credit' },
+    expectedSubtotal: 124,
   };
 }
 function request(body: unknown, extra: Record<string, string> = {}) {
@@ -26,16 +26,16 @@ describe('server price validation and the restaurant order', () => {
     input.items[0].name = 'שם מזויף';
     input.items[0].options = ['מחיר מזויף'];
     const order = prepareOrder(input, openTime, 'SW-test');
-    expect(order.subtotal).toBe(112);
+    expect(order.subtotal).toBe(124);
     expect(order.deliveryFee).toBe(20);
-    expect(order.total).toBe(132);
-    expect(order.items[0]).toMatchObject({ name: 'פאד תאי', unitPrice: 56, options: ['תוספת: עוף (+₪10)', 'ללא בצל ירוק'], notes: 'בלי חריף, לחתוך ל-10 יחידות' });
+    expect(order.total).toBe(144);
+    expect(order.items[0]).toMatchObject({ name: 'פאד תאי', unitPrice: 62, options: ['תוספת: עוף (+₪10)', 'ללא בצל ירוק'], notes: 'בלי חריף, לחתוך ל-10 יחידות' });
     const stored = JSON.parse(JSON.stringify(order));
     const message = new URL(buildOrderWhatsAppLink(stored)).searchParams.get('text');
     expect(message).toContain('ללא בצל ירוק');
     expect(message).toContain('בקשות מיוחדות למנה: בלי חריף, לחתוך ל-10 יחידות');
-    expect(message).toContain('₪56 × 2 = ₪112');
-    expect(message).toContain('סה״כ לתשלום: ₪132');
+    expect(message).toContain('₪62 × 2 = ₪124');
+    expect(message).toContain('סה״כ לתשלום: ₪144');
     expect(message).toContain('*אמצעי תשלום:* אשראי');
   });
   it('requires a known payment method', () => {
@@ -81,14 +81,47 @@ describe('server price validation and the restaurant order', () => {
       configuredLine('promo-wok-roll', { wokId: 'fried-rice', protein: 'עוף', roll: { ...defaultRoll('I/O', 'veggie'), vegetables: ['אבוקדו', 'מלפפון', 'בטטה'] } }, 1, 'מבצע'),
       configuredLine('kids-schnitzel', { drink: 'ענבים', side: 'צ׳יפס' }, 1),
     ].map((item, index) => ({ ...item, lineId: `l-${index}` }));
-    const order = prepareOrder({ ...payload(), items: lines, expectedSubtotal: 416 }, openTime);
-    expect(order.items.map((item) => item.unitPrice)).toEqual([49, 249, 79, 39]);
+    const order = prepareOrder({ ...payload(), items: lines, expectedSubtotal: 428 }, openTime);
+    expect(order.items.map((item) => item.unitPrice)).toEqual([54, 249, 79, 46]);
     expect(order.items[0].customization?.roll?.wrap).toBe('סלמון נא');
     expect(order.items[2].notes).toBe('מבצע');
   });
+  it('prices the new menu options on the server from the catalog, ignoring client prices', () => {
+    const lines = [
+      configuredLine('gyoza', { units: ['בקר', 'עוף', 'עוף', 'פטריות'] }, 2, 'רוטב בצד'),
+      configuredLine('salmon-combo', { choice: 'סלמון אפוי' }, 1),
+      configuredLine('build-I/O', { roll: { ...defaultRoll('I/O'), fish: 'ספייסי טונה', vegetables: ['טמאגו', 'שיטאקי'] } }, 1),
+    ].map((item, index) => ({ ...item, lineId: `n-${index}`, unitPrice: 1 }));
+    const order = prepareOrder({ ...payload(), items: lines, expectedSubtotal: 39 * 2 + 119 + 47 }, openTime);
+    expect(order.items.map((item) => item.unitPrice)).toEqual([39, 119, 47]);
+    expect(order.items[0].options).toEqual(['מילוי: בקר ×1, עוף ×2, פטריות ×1']);
+    expect(order.items[1].options).toEqual(['אופן הכנה: סלמון אפוי']);
+    expect(order.items[2].options).toEqual(['בסיס: דג', 'דג: ספייסי טונה (+₪3)', 'תוספות: טמאגו, שיטאקי']);
+    const message = new URL(buildOrderWhatsAppLink(order)).searchParams.get('text')!;
+    expect(message).toContain('• מילוי: בקר ×1, עוף ×2, פטריות ×1');
+    expect(message).toContain('• אופן הכנה: סלמון אפוי');
+    expect(message).toContain('*מחיר: ₪47*');
+    // A gyoza line with only 3 fillings and a combo without a preparation choice are rejected.
+    expect(() => prepareOrder({ ...payload(), items: [{ ...lines[0], customization: { units: ['בקר', 'עוף', 'עוף'] } }], expectedSubtotal: 78 }, openTime)).toThrow();
+    expect(() => prepareOrder({ ...payload(), items: [{ ...lines[1], customization: {} }], expectedSubtotal: 119 }, openTime)).toThrow();
+  });
+  it('issues a unique order number per order, including concurrent submissions', async () => {
+    const responses = await Promise.all(Array.from({ length: 50 }, () => handleRequest(request(payload()))));
+    const numbers = await Promise.all(responses.map(async (response) => (await response.json()).orderNumber as string));
+    expect(new Set(numbers).size).toBe(50);
+    for (const number of numbers) expect(number).toMatch(/^SW-[0-9a-f-]{36}$/);
+  });
+  it('shows the restaurant the same order number the customer received, unchanged after storage', async () => {
+    const order = await (await handleRequest(request(payload()))).json();
+    // The browser keeps the order snapshot in localStorage; a reload parses that same JSON.
+    const reloaded = JSON.parse(JSON.stringify(order));
+    const message = new URL(buildOrderWhatsAppLink(reloaded)).searchParams.get('text')!;
+    expect(message).toContain(`*הזמנה #${order.orderNumber}*`);
+    expect(message).toContain(`*מספר הזמנה: ${order.orderNumber}*`);
+  });
   it('keeps unknown delivery fees pending and requires an explicit delivery zone', () => {
     const input = payload();
-    expect(prepareOrder({ ...input, customer: { ...input.customer, deliveryZone: 'other' } }, openTime).total).toBe(112);
+    expect(prepareOrder({ ...input, customer: { ...input.customer, deliveryZone: 'other' } }, openTime).total).toBe(124);
     expect(() => prepareOrder({ ...input, customer: { ...input.customer, deliveryZone: undefined } }, openTime)).toThrow();
   });
   it('rejects malformed requests, wrong methods, cross-origin calls and oversized bodies', async () => {

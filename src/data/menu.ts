@@ -25,6 +25,12 @@ export type MenuItem = {
   removableIngredients?: string[];
   /** Optional extras, independent of the required addonChoices selector. */
   optionalAddons?: MenuAddon[];
+  /**
+   * A fixed number of units, each with its own required choice (e.g. 4 gyoza,
+   * each beef/chicken/sweet potato/mushroom). Repeats are allowed; exactly
+   * `count` units must be chosen. Included in the item price.
+   */
+  unitChoices?: { label: string; count: number; options: string[] };
 };
 
 export type MenuAddon = {
@@ -133,6 +139,10 @@ export const IMAGES = {
   crispySweetPotato: img('crispy-sweet-potato.png'),
   kidsSchnitzel: img('kids-schnitzel.png'),
   veggieCombo: img('veggie-combo.png'),
+
+  // Dec 2026 menu additions (from the supplied photo batch).
+  edamame: img('edamame.png'),
+  gyoza: img('gyoza.png'),
 };
 
 export const starters: MenuCategory = {
@@ -140,11 +150,24 @@ export const starters: MenuCategory = {
   navLabel: 'מנות פתיחה',
   title: 'מנות פתיחה',
   items: [
-    { id: 'kimchi', name: 'קימצ׳י', description: 'חמוצים יפניים בתיבול ביתי', price: '₪18', numericPrice: 18, image: IMAGES.kimchi },
+    { id: 'kimchi', name: 'קימצ׳י', description: 'חמוצים יפניים בתיבול ביתי', price: '₪20', numericPrice: 20, image: IMAGES.kimchi },
     { id: 'veg-eggroll', name: 'אגרול ירקות', description: '3 יח׳ קריספיות, מוגש עם רוטב חמוץ־מתוק', price: '₪32', numericPrice: 32, image: IMAGES.vegEggroll },
-    { id: 'wings', name: 'כנפיים', description: '8 יח׳ ברוטב צ׳ילי פיקנטי', price: '₪29', numericPrice: 29, image: IMAGES.wings },
+    { id: 'wings', name: 'כנפיים', description: '8 יח׳ ברוטב צ׳ילי פיקנטי', price: '₪33', numericPrice: 33, image: IMAGES.wings },
     { id: 'crispy-sweet-potato', name: 'קריספי בטטה', description: 'בטטה בציפוי טמפורה פריכה, מוגשת עם ספייסי מיונז וטריאקי', price: '₪29', numericPrice: 29, image: IMAGES.crispySweetPotato },
     { id: 'big-fries', name: 'צ׳יפס גדול', price: '₪26', numericPrice: 26, image: IMAGES.bigFries },
+    // New dishes (Dec 2026). Those without a matching photo yet render MenuImage's neutral placeholder.
+    { id: 'edamame', name: 'אדממה', description: 'פולי סויה ירוקים וחלוטים, מוגשים עם פלח לימון ומלח גס', price: '₪26', numericPrice: 26, image: IMAGES.edamame },
+    { id: 'tempura-mushrooms', name: 'פטריות בטמפורה', description: 'פטריות בציפוי טמפורה פריכה, מוקפצות ברוטב טריאקי, בצל ירוק ושומשום קלוי', price: '₪38', numericPrice: 38 },
+    {
+      id: 'gyoza',
+      name: 'גיוזה (4 יח׳)',
+      description: 'גיוזה במילוי בקר, עוף, בטטה או פטריות, צרובות עד להזהבה ומוגשות לצד רוטב פונזו-סויה. בחרו מילוי לכל אחת מ-4 היחידות',
+      price: '₪39',
+      numericPrice: 39,
+      image: IMAGES.gyoza,
+      unitChoices: { label: 'מילוי', count: 4, options: ['בקר', 'עוף', 'בטטה', 'פטריות'] },
+    },
+    { id: 'crispy-cucumber-chicken', name: 'קריספי מלפפון ועוף', description: 'רצועות עוף עסיסיות, מלפפון טרי ובוטנים קראנצ׳יים, ברוטב חמאת בוטנים בסגנון אסייתי', price: '₪43', numericPrice: 43 },
   ],
 };
 
@@ -158,8 +181,8 @@ export const poke: MenuCategory = {
       id: 'salmon-poke',
       name: 'פוקי סלמון (נא / אפוי)',
       description: 'טרטר סלמון, אבוקדו, בטטה, מלפפון, בצל ירוק ושומשום',
-      price: '₪56',
-      numericPrice: 56,
+      price: '₪59',
+      numericPrice: 59,
       image: IMAGES.salmonPokeBowl,
       addonChoices: [
         { name: 'סלמון נא', price: 0 },
@@ -171,8 +194,8 @@ export const poke: MenuCategory = {
       id: 'tuna-poke',
       name: 'פוקי טונה אדומה',
       description: 'טרטר טונה אדומה, אבוקדו, בטטה, מלפפון, בצל ירוק ושומשום',
-      price: '₪59',
-      numericPrice: 59,
+      price: '₪64',
+      numericPrice: 64,
       image: IMAGES.tunaPokeBowl,
     },
   ],
@@ -199,9 +222,9 @@ export const wok: MenuCategory = {
     {
       id: 'pad-thai',
       name: 'פאד תאי',
-      description: 'אטריות אורז, ביצה, כרוב, גזר, בצל ירוק ולימון',
-      price: '₪46',
-      numericPrice: 46,
+      description: 'אטריות אורז מוקפצות ברוטב פאד תאי, עם ביצה, כרוב, גזר, בצל ירוק ונבטים. מוגש עם פלח לימון טרי, בוטנים קצוצים ובצל ירוק',
+      price: '₪52',
+      numericPrice: 52,
       image: IMAGES.padThai,
       addonChoices: WOK_PROTEIN_CHOICES,
     },
@@ -223,6 +246,23 @@ export const wok: MenuCategory = {
       image: IMAGES.friedRice,
       addonChoices: WOK_PROTEIN_CHOICES,
     },
+    // New dishes (Dec 2026) — no matching photo supplied yet.
+    {
+      id: 'mushroom-noodles',
+      name: 'נודלס פטריות',
+      description: 'אטריות ביצים מוקפצות עם פטריות פורטובלו, שמפיניון ושיטאקי, ברוטב סויה, שום וג׳ינג׳ר ארומטי, בתוספת בצל ירוק טרי',
+      price: '₪56',
+      numericPrice: 56,
+      addonChoices: WOK_PROTEIN_CHOICES,
+    },
+    {
+      id: 'spicy-wok',
+      name: 'ספייסי ווק',
+      description: 'אטריות חיטה מוקפצות עם פלפלים צבעוניים, כרוב, גזר, בצל ירוק ונבטים, ברוטב צ׳ילי אסייתי חריף',
+      price: '₪54',
+      numericPrice: 54,
+      addonChoices: WOK_PROTEIN_CHOICES,
+    },
   ],
 };
 
@@ -231,15 +271,15 @@ export const specials: MenuCategory = {
   navLabel: 'ספיישלים',
   title: 'ספיישלים',
   items: [
-    { id: 'crispy-roll', name: 'קריספי רול (מטוגן) (8 יח׳)', description: 'סלמון, אבוקדו ובטטה בציפוי טמפורה ופנקו', price: '₪42', numericPrice: 42, image: IMAGES.crispyRoll },
-    { id: 'spicy-salmon', name: 'ספייסי סלמון (8 יח׳)', description: 'בטטה, אבוקדו ומלפפון במעטפת טרטר סלמון ועירית', price: '₪52', numericPrice: 52, image: IMAGES.spicySalmon },
-    { id: 'dragon-roll', name: 'דרגון רול (8 יח׳)', description: 'סלמון נא, אבוקדו ובטטה במעטפת אבוקדו וספייסי מיונז', price: '₪42', numericPrice: 42, image: IMAGES.dragonRoll },
-    { id: 'rainbow-fish', name: 'ריינבו דגים (8 יח׳)', description: 'אבוקדו, מלפפון וגזר במעטפת סלמון, טונה אדומה ודג לבן', price: '₪48', numericPrice: 48, image: IMAGES.rainbowFish },
-    { id: 'sun-roll', name: 'סאן רול (8 יח׳)', description: 'סלמון בטמפורה ואבוקדו במעטפת סלמון, אבוקדו, קריספי בטטה, שבבי טמפורה ובצל ירוק', price: '₪55', numericPrice: 55, image: IMAGES.sunRoll },
-    { id: 'spicy-tuna', name: 'ספייסי טונה (8 יח׳)', description: 'בטטה, מלפפון וקנפיו במעטפת טונראשי, טרטר ספייסי טונה אדומה, בצל ירוק ושומשום', price: '₪55', numericPrice: 55, image: IMAGES.spicyTuna },
+    { id: 'crispy-roll', name: 'קריספי רול (מטוגן) (8 יח׳)', description: 'סלמון, אבוקדו ובטטה בציפוי טמפורה ופנקו', price: '₪48', numericPrice: 48, image: IMAGES.crispyRoll },
+    { id: 'spicy-salmon', name: 'ספייסי סלמון (8 יח׳)', description: 'בטטה, אבוקדו ומלפפון במעטפת טרטר סלמון ועירית', price: '₪56', numericPrice: 56, image: IMAGES.spicySalmon },
+    { id: 'dragon-roll', name: 'דרגון רול (8 יח׳)', description: 'סלמון נא, אבוקדו ובטטה במעטפת אבוקדו וספייסי מיונז', price: '₪49', numericPrice: 49, image: IMAGES.dragonRoll },
+    { id: 'rainbow-fish', name: 'ריינבו דגים (8 יח׳)', description: 'אבוקדו, מלפפון וגזר במעטפת סלמון, טונה אדומה ודג לבן', price: '₪54', numericPrice: 54, image: IMAGES.rainbowFish },
+    { id: 'sun-roll', name: 'סאן רול (8 יח׳)', description: 'סלמון בטמפורה ואבוקדו במעטפת סלמון, אבוקדו, קריספי בטטה, שבבי טמפורה ובצל ירוק', price: '₪57', numericPrice: 57, image: IMAGES.sunRoll },
+    { id: 'spicy-tuna', name: 'ספייסי טונה (8 יח׳)', description: 'בטטה, מלפפון וקנפיו במעטפת טונראשי, טרטר ספייסי טונה אדומה, בצל ירוק ושומשום', price: '₪59', numericPrice: 59, image: IMAGES.spicyTuna },
     { id: 'veggie-roll', name: 'ווגי רול (8 יח׳)', description: 'בטטה, אבוקדו, מלפפון וקנפיו במעטפת אבוקדו ובטטה, שבבי טמפורה, קריספי בטטה, בצל ירוק ושומשום', price: '₪49', numericPrice: 49, image: IMAGES.veggieRoll },
-    { id: 'futomaki-tempura', name: 'פוטומאקי טמפורה (8 יח׳)', description: 'סלמון, אבוקדו, קנפיו, מלפפון ובצל ירוק, בציפוי טמפורה פריכה', price: '₪49', numericPrice: 49, image: IMAGES.futomakiTempura },
-    { id: 'rolls-royce', name: 'רולס רויס (8 יח׳)', description: 'סלמון, טונה אדומה, דג לבן ואבוקדו במעטפת עירית ושומשום קלוי', price: '₪59', numericPrice: 59, image: IMAGES.rollsRoyce },
+    { id: 'futomaki-tempura', name: 'פוטומאקי טמפורה (8 יח׳)', description: 'סלמון, אבוקדו, קנפיו, מלפפון ובצל ירוק, בציפוי טמפורה פריכה', price: '₪52', numericPrice: 52, image: IMAGES.futomakiTempura },
+    { id: 'rolls-royce', name: 'רולס רויס (8 יח׳)', description: 'סלמון, טונה אדומה, דג לבן ואבוקדו במעטפת עירית ושומשום קלוי', price: '₪62', numericPrice: 62, image: IMAGES.rollsRoyce },
   ],
 };
 
@@ -264,6 +304,9 @@ export type ComboItem = {
   numericPrice: number;
   bullets: string[];
   image?: string;
+  /** Required choice, same mechanism as MenuItem.addonChoices. */
+  addonChoices?: MenuAddon[];
+  addonChoiceLabel?: string;
 };
 
 export const combos: { id: string; navLabel: string; title: string; items: ComboItem[] } = {
@@ -273,21 +316,26 @@ export const combos: { id: string; navLabel: string; title: string; items: Combo
   items: [
     {
       id: 'salmon-combo',
-      name: 'קומבינציית סלמון (24 יח׳)',
-      price: '₪90',
-      numericPrice: 90,
+      name: 'קומבינציית סלמון (18 יח׳)',
+      price: '₪119',
+      numericPrice: 119,
       bullets: [
-        '8 יח׳ I/O סלמון צלוי, אבוקדו ובטטה',
-        '8 יח׳ פוטומאקי סלמון נא, בטטה, מלפפון וגזר',
-        '8 יח׳ מאקי סלמון',
+        '8 יח׳ I/O סלמון, אבוקדו ובטטה, במעטפת סלמון',
+        '8 יח׳ I/O סלמון, טמאגו, מלפפון ובצל ירוק, במעטפת סלמון',
+        '2 יח׳ ניגירי סלמון',
       ],
       image: IMAGES.salmonCombo,
+      addonChoices: [
+        { name: 'סלמון נא', price: 0 },
+        { name: 'סלמון אפוי', price: 0 },
+      ],
+      addonChoiceLabel: 'אופן הכנה',
     },
     {
       id: 'fried-combo',
       name: 'קומבינציה מטוגנת (12 יח׳)',
-      price: '₪80',
-      numericPrice: 80,
+      price: '₪84',
+      numericPrice: 84,
       bullets: [
         '8 יח׳ I/O סלמון, אבוקדו ובטטה בטמפורה ופנקו',
         '4 יח׳ סנדוויץ׳ סושי סלמון, אבוקדו בטמפורה ופנקו',
@@ -297,8 +345,8 @@ export const combos: { id: string; navLabel: string; title: string; items: Combo
     {
       id: 'veggie-combo',
       name: 'קומבינציה צמחונית (24 יח׳)',
-      price: '₪70',
-      numericPrice: 70,
+      price: '₪88',
+      numericPrice: 88,
       bullets: [
         '8 יח׳ I/O בטטה, מלפפון, אבוקדו במעטפת בצל ירוק',
         '8 יח׳ פוטומאקי מלפפון, אבוקדו, גזר ועירית',
@@ -330,13 +378,22 @@ export const buildYourOwn = {
   titleEn: 'Build Your Own',
   intro: 'בחרו סוג רול',
   rollPrices: [
-    { type: 'I/O', description: 'אינסייד אאוט · אורז מבחוץ', image: IMAGES.buildIo, fish: 39, veggie: 35, vegCountFish: 2, vegCountVeggie: 3 },
-    { type: 'פוטומאקי', description: 'רול עבה עם אצה מבחוץ', image: IMAGES.buildFutomaki, fish: 45, veggie: 39, vegCountFish: 3, vegCountVeggie: 4 },
-    { type: 'סנדוויץ׳ סושי', description: 'משולשי סושי בשכבות אורז', image: IMAGES.buildSushiSandwich, fish: 40, veggie: 35, vegCountFish: 3, vegCountVeggie: 3 },
-    { type: 'מאקי', description: 'רול דק עם מרכיב אחד לבחירה', image: IMAGES.buildMaki, fish: 25, veggie: 20, singleChoice: true },
+    { type: 'I/O', description: 'אינסייד אאוט · אורז מבחוץ', image: IMAGES.buildIo, fish: 44, veggie: 39, vegCountFish: 2, vegCountVeggie: 3 },
+    { type: 'פוטומאקי', description: 'רול עבה עם אצה מבחוץ', image: IMAGES.buildFutomaki, fish: 47, veggie: 43, vegCountFish: 3, vegCountVeggie: 4 },
+    { type: 'סנדוויץ׳ סושי', description: 'משולשי סושי בשכבות אורז', image: IMAGES.buildSushiSandwich, fish: 47, veggie: 42, vegCountFish: 3, vegCountVeggie: 3 },
+    { type: 'מאקי', description: 'רול דק עם מרכיב אחד לבחירה', image: IMAGES.buildMaki, fish: 26, veggie: 23, singleChoice: true },
   ] as RollPrice[],
-  vegetables: ['אבוקדו', 'בטטה', 'מלפפון', 'גזר', 'בצל ירוק', 'עירית', 'קנפיו'],
-  fish: ['סלמון', 'סלמון צלוי', 'טונה אדומה', 'דג לבן'],
+  /** Fillings ("תוספות" in the UI); the key keeps its original name so saved carts stay valid. */
+  vegetables: ['אבוקדו', 'בטטה', 'מלפפון', 'גזר', 'בצל ירוק', 'עירית', 'קנפיו', 'טמאגו', 'שיטאקי'],
+  /** `price` is a surcharge on top of the roll's fish price. */
+  fish: [
+    { name: 'סלמון', price: 0 },
+    { name: 'סלמון צלוי', price: 0 },
+    { name: 'ספייסי סלמון', price: 0 },
+    { name: 'טונה אדומה', price: 3 },
+    { name: 'ספייסי טונה', price: 3 },
+    { name: 'דג לבן', price: 0 },
+  ] as MenuAddon[],
   wraps: [
     { name: 'סלמון נא', price: '+₪10' },
     { name: 'סלמון צרוב', price: '+₪10' },
@@ -382,8 +439,8 @@ export const kids: MenuCategory = {
       id: 'kids-noodles',
       name: 'נודלס עוף ברוטב טריאקי מתקתק',
       description: 'כולל שתייה קלה',
-      price: '₪39',
-      numericPrice: 39,
+      price: '₪46',
+      numericPrice: 46,
       image: IMAGES.kidsNoodles,
       includesDrinkChoice: true,
       drinkChoices: ['ענבים', 'תפוזים'],
@@ -392,8 +449,8 @@ export const kids: MenuCategory = {
       id: 'kids-schnitzel',
       name: 'שניצלונים',
       description: 'שניצלונים פריכים. תוספת לבחירה: אורז מאודה, צ׳יפס + שתייה קלה',
-      price: '₪39',
-      numericPrice: 39,
+      price: '₪46',
+      numericPrice: 46,
       image: IMAGES.kidsSchnitzel,
       includesDrinkChoice: true,
       drinkChoices: ['ענבים', 'תפוזים'],

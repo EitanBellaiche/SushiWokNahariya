@@ -5,7 +5,7 @@ import { COLORS } from '../theme';
 import { Reveal } from '../hooks/useReveal';
 import { SectionHeading } from './MenuSection';
 import { AddToCartButton } from './AddToCartButton';
-import { ImageDisclaimer, MenuImage } from './MenuImage';
+import { MenuImage } from './MenuImage';
 
 /** One-line rows with quick add-to-cart, for simple items with nothing to customize (drinks, sauces). */
 export function CompactMenuSection({ category }: { category: MenuCategory }) {
@@ -33,7 +33,6 @@ export function CompactMenuSection({ category }: { category: MenuCategory }) {
               </Box>
             ))}
           </Box>
-          <ImageDisclaimer plural sx={{ pt: 1.25, textAlign: 'center' }} />
         </Reveal>
       </Container>
     </Box>

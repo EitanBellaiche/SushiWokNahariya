@@ -4,13 +4,13 @@ export const BUSINESS = {
   phone: '+972528205470',
   phoneDisplay: '052-8205470',
   whatsappPhone: '972528205470',
-  address: 'כליל החורש 7, נהריה',
+  address: 'הרצל 65, נהריה',
   city: 'נהריה',
   kosher: 'כשר',
   kosherAuthority: 'בהשגחת הרבנות נהריה',
   serviceLine: 'משלוחים | איסוף עצמי',
   hoursWeekday: "א׳–ה׳: 11:00–23:00",
-  hoursWeekend: 'שבת: חצי שעה לאחר צאת השבת ועד 23:30',
+  hoursWeekend: 'שבת: חצי שעה לאחר צאת השבת ועד 23:00',
   siteUrl: 'https://www.sushiwoknahariya.com',
   /**
    * TODO(legal): no dedicated privacy/legal email exists in this project. The

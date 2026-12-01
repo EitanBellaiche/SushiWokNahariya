@@ -6,7 +6,7 @@ import { BUSINESS } from '../data/business';
 import { COLORS } from '../theme';
 import { Reveal } from '../hooks/useReveal';
 import { SectionHeading } from './MenuSection';
-import { ImageDisclaimer, MenuImage } from './MenuImage';
+import { MenuImage } from './MenuImage';
 import { AddToCartButton } from './AddToCartButton';
 
 function TrayCard({ tray, index }: { tray: MenuItem; index: number }) {
@@ -25,7 +25,6 @@ function TrayCard({ tray, index }: { tray: MenuItem; index: number }) {
       >
         <MenuImage src={tray.image} alt={`${tray.name} – ${BUSINESS.nameHe}`} aspectRatio="16 / 10" rounded={0} eager={index === 0} />
         <Stack spacing={0.5} sx={{ p: 2.25 }}>
-          <ImageDisclaimer />
           <Stack direction="row" justifyContent="space-between" alignItems="baseline" gap={1}>
             <Typography component="h3" sx={{ fontSize: '1.1rem', fontWeight: 800, color: COLORS.white }}>
               <ButtonBase onClick={(e) => { e.stopPropagation(); openDish(tray.id); }} aria-haspopup="dialog" sx={{ font: 'inherit', color: 'inherit', textAlign: 'start' }}>{tray.name}</ButtonBase>

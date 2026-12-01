@@ -5,7 +5,7 @@ import type { MenuCategory, MenuItem } from '../data/menu';
 import { BUSINESS } from '../data/business';
 import { COLORS } from '../theme';
 import { Reveal } from '../hooks/useReveal';
-import { ImageDisclaimer, MenuImage } from './MenuImage';
+import { MenuImage } from './MenuImage';
 import { useDishDetails } from '../dishes/DishDetailsContext';
 
 type MenuSectionProps = {
@@ -84,7 +84,6 @@ export function MenuRowList({ category }: { category: MenuCategory }) {
         px: { xs: 1.75, md: 2 },
       }}
     >
-      {category.items.some((item) => item.image) && <ImageDisclaimer plural sx={{ pt: 1.25, textAlign: 'center' }} />}
       {category.items.map((item, index) => (
         <Box key={item.id}>
           <MenuRow item={item} />

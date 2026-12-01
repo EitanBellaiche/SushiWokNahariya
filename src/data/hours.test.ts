@@ -13,8 +13,9 @@ describe('getStoreStatus uses Israel time', () => {
     ['Saturday 00:30, still Friday in UTC', '2026-11-13T22:30:00Z', false],
     ['Saturday during Shabbat', '2026-11-14T12:00:00Z', false],
     ['Saturday night', '2026-11-14T17:00:00Z', true],
-    ['Saturday 23:29', '2026-11-14T21:29:00Z', true],
-    ['Saturday 23:31', '2026-11-14T21:31:00Z', false],
+    ['Saturday 22:59', '2026-11-14T20:59:00Z', true],
+    ['Saturday 23:00 (closes)', '2026-11-14T21:00:00Z', false],
+    ['Saturday 23:29, after the new closing time', '2026-11-14T21:29:00Z', false],
     ['Sunday 00:30, still Saturday in UTC', '2026-11-14T22:30:00Z', false],
   ])('%s', (_label, instant, open) => {
     expect(getStoreStatus(new Date(instant)).open).toBe(open);

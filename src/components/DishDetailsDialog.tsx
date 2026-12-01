@@ -11,7 +11,7 @@ import { configureDish, configuredLine, defaultRoll, legacyCustomization, MAX_NO
 import type { DishCustomization } from '../dishes/types';
 import { useDialogReturnFocus } from '../hooks/useDialogReturnFocus';
 import { COLORS } from '../theme';
-import { ImageDisclaimer, MenuImage } from './MenuImage';
+import { MenuImage } from './MenuImage';
 import { StoreClosedNotice } from './StoreClosedNotice';
 import { RollChoices } from './RollChoices';
 
@@ -73,7 +73,6 @@ export function DishDetailsDialog({ open, onClose, productId, line }: {
           <Stack spacing={2} sx={{ alignSelf: 'start' }}>
             {dish.image && <Box>
               <MenuImage src={dish.image} alt={dish.name} aspectRatio={dish.kind === 'promo' ? '823 / 755' : '4 / 3'} rounded={3} fit={[...drinks.items, ...sauces.items].some((item) => item.id === dish.id) ? 'contain' : 'cover'} eager />
-              <ImageDisclaimer sx={{ mt: 0.5 }} />
             </Box>}
             <Typography sx={{ fontWeight: 800, fontSize: '1.45rem', color: COLORS.red }}>{dish.price}</Typography>
             <Typography id={descriptionId} sx={{ whiteSpace: 'pre-line', color: COLORS.textSecondary, lineHeight: 1.8 }}>{dish.description ?? 'פרטי המנה בהתאם לתפריט המסעדה.'}</Typography>
@@ -95,6 +94,25 @@ export function DishDetailsDialog({ open, onClose, productId, line }: {
                 checked={selection.rollIds?.includes(s.id) ?? false} disabled={!selection.rollIds?.includes(s.id) && (selection.rollIds?.length ?? 0) >= sushiBox.requiredRollCount}
                 onChange={(_, checked) => toggle('rollIds', s.id, checked)} />} />)}</FormGroup>
             </Box>}
+            {dish.unitChoices && (() => {
+              const { label, count, options } = dish.unitChoices;
+              const units = selection.units ?? [];
+              const setCount = (option: string, next: number) => patch({ units: [...units.filter((u) => u !== option), ...Array<string>(next).fill(option)] });
+              return <Box component="fieldset" sx={{ border: 0, p: 0, m: 0 }}>
+                <Typography component="legend" sx={{ fontWeight: 700 }}>בחרו {label} לכל אחת מ-{count} היחידות (חובה) · נבחרו {units.length}/{count}</Typography>
+                <Stack spacing={0.5} sx={{ mt: 1 }}>{options.map((option) => {
+                  const n = units.filter((u) => u === option).length;
+                  return <Stack key={option} direction="row" alignItems="center" justifyContent="space-between">
+                    <Typography>{option}</Typography>
+                    <Stack direction="row" alignItems="center" gap={1}>
+                      <IconButton aria-label={`הפחת ${label} ${option}`} disabled={n === 0} onClick={() => setCount(option, n - 1)} sx={{ width: 44, height: 44 }}><RemoveRoundedIcon /></IconButton>
+                      <Typography component="output" aria-live="polite" aria-label={`${option}: ${n}`} sx={{ minWidth: 16, textAlign: 'center' }}>{n}</Typography>
+                      <IconButton aria-label={`הוסף ${label} ${option}`} disabled={units.length >= count} onClick={() => setCount(option, n + 1)} sx={{ width: 44, height: 44 }}><AddRoundedIcon /></IconButton>
+                    </Stack>
+                  </Stack>;
+                })}</Stack>
+              </Box>;
+            })()}
             {!!dish.addonChoices?.length && select(`בחירת ${dish.addonChoiceLabel ?? 'תוספת'} (חובה)`, 'choice', dish.addonChoices)}
             {!!dish.sideChoices?.length && select('תוספת לבחירה', 'side', dish.sideChoices.map((name) => ({ name })))}
             {dish.includesDrinkChoice && select('שתייה כלולה במנה', 'drink', drinks.items.filter((d) => !dish.drinkChoices?.length || dish.drinkChoices.includes(d.name)).map((d) => ({ name: d.name })))}

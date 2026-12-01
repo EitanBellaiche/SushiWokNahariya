@@ -137,10 +137,6 @@ export function Footer() {
           </Stack>
 
           <Typography sx={{ color: COLORS.textMuted, fontSize: '0.78rem', textAlign: 'center' }}>
-            התמונות באתר להמחשה בלבד. המנות בפועל עשויות להיות שונות מהמוצג בתמונות.
-          </Typography>
-
-          <Typography sx={{ color: COLORS.textMuted, fontSize: '0.78rem', textAlign: 'center' }}>
             © {new Date().getFullYear()} {BUSINESS.name}. כל הזכויות שמורות.
           </Typography>
         </Stack>
