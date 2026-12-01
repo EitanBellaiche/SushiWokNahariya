@@ -140,9 +140,13 @@ export const IMAGES = {
   kidsSchnitzel: img('kids-schnitzel.png'),
   veggieCombo: img('veggie-combo.png'),
 
-  // Dec 2026 menu additions (from the supplied photo batch).
+  // Dec 2026 menu additions.
   edamame: img('edamame.png'),
   gyoza: img('gyoza.png'),
+  tempuraMushrooms: img('tempura-mushrooms.png'),
+  crispyCucumberChicken: img('crispy-cucumber-chicken.png'),
+  mushroomNoodles: img('mushroom-noodles.png'),
+  spicyWok: img('spicy-wok.png'),
 };
 
 export const starters: MenuCategory = {
@@ -155,9 +159,8 @@ export const starters: MenuCategory = {
     { id: 'wings', name: 'כנפיים', description: '8 יח׳ ברוטב צ׳ילי פיקנטי', price: '₪33', numericPrice: 33, image: IMAGES.wings },
     { id: 'crispy-sweet-potato', name: 'קריספי בטטה', description: 'בטטה בציפוי טמפורה פריכה, מוגשת עם ספייסי מיונז וטריאקי', price: '₪29', numericPrice: 29, image: IMAGES.crispySweetPotato },
     { id: 'big-fries', name: 'צ׳יפס גדול', price: '₪26', numericPrice: 26, image: IMAGES.bigFries },
-    // New dishes (Dec 2026). Those without a matching photo yet render MenuImage's neutral placeholder.
     { id: 'edamame', name: 'אדממה', description: 'פולי סויה ירוקים וחלוטים, מוגשים עם פלח לימון ומלח גס', price: '₪26', numericPrice: 26, image: IMAGES.edamame },
-    { id: 'tempura-mushrooms', name: 'פטריות בטמפורה', description: 'פטריות בציפוי טמפורה פריכה, מוקפצות ברוטב טריאקי, בצל ירוק ושומשום קלוי', price: '₪38', numericPrice: 38 },
+    { id: 'tempura-mushrooms', name: 'פטריות בטמפורה', description: 'פטריות בציפוי טמפורה פריכה, מוקפצות ברוטב טריאקי, בצל ירוק ושומשום קלוי', price: '₪38', numericPrice: 38, image: IMAGES.tempuraMushrooms },
     {
       id: 'gyoza',
       name: 'גיוזה (4 יח׳)',
@@ -167,7 +170,7 @@ export const starters: MenuCategory = {
       image: IMAGES.gyoza,
       unitChoices: { label: 'מילוי', count: 4, options: ['בקר', 'עוף', 'בטטה', 'פטריות'] },
     },
-    { id: 'crispy-cucumber-chicken', name: 'קריספי מלפפון ועוף', description: 'רצועות עוף עסיסיות, מלפפון טרי ובוטנים קראנצ׳יים, ברוטב חמאת בוטנים בסגנון אסייתי', price: '₪43', numericPrice: 43 },
+    { id: 'crispy-cucumber-chicken', name: 'קריספי מלפפון ועוף', description: 'רצועות עוף עסיסיות, מלפפון טרי ובוטנים קראנצ׳יים, ברוטב חמאת בוטנים בסגנון אסייתי', price: '₪43', numericPrice: 43, image: IMAGES.crispyCucumberChicken },
   ],
 };
 
@@ -246,13 +249,13 @@ export const wok: MenuCategory = {
       image: IMAGES.friedRice,
       addonChoices: WOK_PROTEIN_CHOICES,
     },
-    // New dishes (Dec 2026) — no matching photo supplied yet.
     {
       id: 'mushroom-noodles',
       name: 'נודלס פטריות',
       description: 'אטריות ביצים מוקפצות עם פטריות פורטובלו, שמפיניון ושיטאקי, ברוטב סויה, שום וג׳ינג׳ר ארומטי, בתוספת בצל ירוק טרי',
       price: '₪56',
       numericPrice: 56,
+      image: IMAGES.mushroomNoodles,
       addonChoices: WOK_PROTEIN_CHOICES,
     },
     {
@@ -261,6 +264,7 @@ export const wok: MenuCategory = {
       description: 'אטריות חיטה מוקפצות עם פלפלים צבעוניים, כרוב, גזר, בצל ירוק ונבטים, ברוטב צ׳ילי אסייתי חריף',
       price: '₪54',
       numericPrice: 54,
+      image: IMAGES.spicyWok,
       addonChoices: WOK_PROTEIN_CHOICES,
     },
   ],
