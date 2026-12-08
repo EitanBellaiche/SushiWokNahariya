@@ -367,7 +367,7 @@ export const combos: { id: string; navLabel: string; title: string; items: Combo
     },
     {
       id: 'classic-combo',
-      name: 'הקומבינציה הקלאסית (24 יח׳)',
+      name: 'קומבנציית הקלאסית (24 יח׳)',
       price: '₪96',
       numericPrice: 96,
       rollCount: 3,
@@ -520,12 +520,7 @@ export const simpleCategories: MenuCategory[] = [starters, poke, wok, specials, 
 // Single source of truth for category order — every nav surface (main menu,
 // desktop/mobile category nav, category shortcuts, the drawer, and section
 // anchors) is built by mapping over this list, so they can't drift apart.
-// Order taken directly from the business's own printed menu (Sushi1.pdf /
-// Sushi2.pdf): page 1 reads starters → poke → wok top to bottom; page 2 reads
-// specials → Sushi Box → build-your-own (right-to-left, top row), then
-// combinations, nigiri, party trays, kids, drinks. Sushi Box is kept as its
-// own category (not nested under קומבינציות) per the client's request, in the
-// same position it holds in the printed layout — right after specials.
+// Sushi Box follows specials, and the kids' menu precedes party trays.
 export const navCategories = [
   { id: starters.id, label: starters.navLabel },
   { id: poke.id, label: poke.navLabel },
@@ -535,8 +530,8 @@ export const navCategories = [
   { id: buildYourOwn.id, label: buildYourOwn.navLabel },
   { id: combos.id, label: combos.navLabel },
   { id: nigiri.id, label: nigiri.navLabel },
-  { id: partyTrays.id, label: partyTrays.navLabel },
   { id: kids.id, label: kids.navLabel },
+  { id: partyTrays.id, label: partyTrays.navLabel },
   { id: sauces.id, label: sauces.navLabel },
   { id: drinks.id, label: drinks.navLabel },
 ];

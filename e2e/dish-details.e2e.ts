@@ -155,14 +155,15 @@ test('new dishes, gyoza fillings, a single photo notice and the updated address'
   expect(errors).toEqual([]);
 });
 
-test('the six supplied dish photos load in the correct menu rows and dialogs', async ({ page }) => {
+test('updated dish photos load in the correct menu rows and dialogs', async ({ page }) => {
   const dishes = [
     ['#starters', 'קריספי מלפפון ועוף', 'crispy-cucumber-chicken'],
     ['#wok', 'סמוקי נודלס', 'smoky-noodles'],
+    ['#wok', 'נודלס פטריות', 'mushroom-noodles'],
     ['#wok', 'ספייסי ווק', 'spicy-wok'],
     ['#specials', 'טייגר רול (8 יח\')', 'tiger-roll'],
     ['#combos', 'קומבינציית סלמון (18 יח׳)', 'salmon-combo'],
-    ['#combos', 'הקומבינציה הקלאסית (24 יח׳)', 'classic-combo'],
+    ['#combos', 'קומבנציית הקלאסית (24 יח׳)', 'classic-combo'],
   ];
   for (const [category, name, asset] of dishes) {
     const card = page.locator(category).getByRole('button', { name: `פרטים והתאמה: ${name}`, exact: true });
@@ -185,7 +186,7 @@ test('the six supplied dish photos load in the correct menu rows and dialogs', a
 
 test('both December additions show the supplied descriptions and can be ordered', async ({ page }, testInfo) => {
   const tigerName = 'טייגר רול (8 יח\')';
-  const comboName = 'הקומבינציה הקלאסית (24 יח׳)';
+  const comboName = 'קומבנציית הקלאסית (24 יח׳)';
   await page.locator('#specials').getByRole('button', { name: `פרטים והתאמה: ${tigerName}`, exact: true }).click();
   const tiger = page.getByRole('dialog', { name: tigerName, exact: true });
   await expect(tiger.getByText('אבוקדו, מלפפון ובטטה עטופים בסלמון צרוב, טריאקי לימון ובצל ירוק.', { exact: true })).toBeVisible();
@@ -212,4 +213,20 @@ test('both December additions show the supplied descriptions and can be ordered'
     { productId: 'tiger-roll', name: tigerName, unitPrice: 54, quantity: 1 },
     { productId: 'classic-combo', name: comboName, unitPrice: 96, quantity: 1 },
   ]);
+  await page.locator('header').getByRole('button', { name: /עגלה|הזמנה|סל/ }).last().click();
+  await expect(page.getByRole('button', { name: 'עריכת ' + comboName, exact: true })).toBeVisible();
+});
+
+test('the kids section comes immediately before party trays in the menu and navigation', async ({ page }) => {
+  const categoryIds = ['starters', 'poke', 'wok', 'specials', 'sushibox', 'build', 'combos', 'nigiri', 'kids', 'trays', 'sauces', 'drinks'];
+  const nav = page.getByRole('navigation', { name: 'ניווט בין קטגוריות התפריט' });
+  await expect(nav.getByRole('link')).toHaveCount(categoryIds.length);
+  expect(await nav.getByRole('link').evaluateAll((links) => links.map((link) => link.getAttribute('href'))))
+    .toEqual(categoryIds.map((id) => '#' + id));
+
+  const menuSections = page.locator('#menu-top > section[id]');
+  expect(await menuSections.evaluateAll((sections) => sections.map((section) => section.id))).toEqual(categoryIds);
+  await nav.getByRole('link', { name: 'מנות ילדים', exact: true }).click();
+  await expect(page).toHaveURL(/#kids$/);
+  await expect(page.locator('#kids')).toBeInViewport();
 });
