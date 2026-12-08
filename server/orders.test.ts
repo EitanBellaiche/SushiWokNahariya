@@ -128,12 +128,12 @@ describe('server price validation and the restaurant order', () => {
     expect(response.status).toBe(200);
     const order = await response.json();
     expect(order.items).toMatchObject([
-      { name: 'TIGER ROLL', unitPrice: 54, options: ['רטבים: ספייסי מיונז, טריאקי, סויה, גינגר'] },
+      { name: 'טייגר רול (8 יח\')', unitPrice: 54, options: ['רטבים: ספייסי מיונז, טריאקי, סויה, גינגר'] },
       { name: 'הקומבינציה הקלאסית (24 יח׳)', unitPrice: 96, options: [] },
     ]);
     expect(order.subtotal).toBe(150);
     const message = new URL(buildOrderWhatsAppLink(order)).searchParams.get('text');
-    expect(message).toContain('TIGER ROLL');
+    expect(message).toContain('טייגר רול (8 יח\')');
     expect(message).toContain('הקומבינציה הקלאסית (24 יח׳)');
     expect(message).toContain('רטבים: ספייסי מיונז, טריאקי, סויה, גינגר');
   });

@@ -286,7 +286,7 @@ export const specials: MenuCategory = {
     { id: 'veggie-roll', name: 'ווגי רול (8 יח׳)', description: 'בטטה, אבוקדו, מלפפון וקנפיו במעטפת אבוקדו ובטטה, שבבי טמפורה, קריספי בטטה, בצל ירוק ושומשום', price: '₪49', numericPrice: 49, image: IMAGES.veggieRoll },
     { id: 'futomaki-tempura', name: 'פוטומאקי טמפורה (8 יח׳)', description: 'סלמון, אבוקדו, קנפיו, מלפפון ובצל ירוק, בציפוי טמפורה פריכה', price: '₪52', numericPrice: 52, image: IMAGES.futomakiTempura },
     { id: 'rolls-royce', name: 'רולס רויס (8 יח׳)', description: 'סלמון, טונה אדומה, דג לבן ואבוקדו במעטפת עירית ושומשום קלוי', price: '₪62', numericPrice: 62, image: IMAGES.rollsRoyce },
-    { id: 'tiger-roll', name: 'TIGER ROLL', description: 'אבוקדו, מלפפון ובטטה עטופים בסלמון צרוב, טריאקי לימון ובצל ירוק.', price: '₪52', numericPrice: 52, image: IMAGES.tigerRoll },
+    { id: 'tiger-roll', name: 'טייגר רול (8 יח\')', description: 'אבוקדו, מלפפון ובטטה עטופים בסלמון צרוב, טריאקי לימון ובצל ירוק.', price: '₪52', numericPrice: 52, image: IMAGES.tigerRoll },
   ],
 };
 

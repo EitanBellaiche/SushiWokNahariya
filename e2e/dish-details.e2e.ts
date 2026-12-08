@@ -160,7 +160,7 @@ test('the six supplied dish photos load in the correct menu rows and dialogs', a
     ['#starters', 'קריספי מלפפון ועוף', 'crispy-cucumber-chicken'],
     ['#wok', 'סמוקי נודלס', 'smoky-noodles'],
     ['#wok', 'ספייסי ווק', 'spicy-wok'],
-    ['#specials', 'TIGER ROLL', 'tiger-roll'],
+    ['#specials', 'טייגר רול (8 יח\')', 'tiger-roll'],
     ['#combos', 'קומבינציית סלמון (18 יח׳)', 'salmon-combo'],
     ['#combos', 'הקומבינציה הקלאסית (24 יח׳)', 'classic-combo'],
   ];
@@ -184,7 +184,7 @@ test('the six supplied dish photos load in the correct menu rows and dialogs', a
 });
 
 test('both December additions show the supplied descriptions and can be ordered', async ({ page }, testInfo) => {
-  const tigerName = 'TIGER ROLL';
+  const tigerName = 'טייגר רול (8 יח\')';
   const comboName = 'הקומבינציה הקלאסית (24 יח׳)';
   await page.locator('#specials').getByRole('button', { name: `פרטים והתאמה: ${tigerName}`, exact: true }).click();
   const tiger = page.getByRole('dialog', { name: tigerName, exact: true });
