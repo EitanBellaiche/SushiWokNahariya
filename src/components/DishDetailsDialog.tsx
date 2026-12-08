@@ -7,13 +7,35 @@ import { useCart } from '../cart/CartContext';
 import type { CartLine } from '../cart/types';
 import { buildYourOwn, drinks, sauces, specials, sushiBox, wok, WOK_PROTEIN_CHOICES } from '../data/menu';
 import { getDish } from '../dishes/catalog';
-import { configureDish, configuredLine, defaultRoll, legacyCustomization, MAX_NOTES, MAX_QUANTITY } from '../dishes/configuration';
+import { configureDish, configuredLine, defaultRoll, EXTRA_SAUCE_PRICE, FREE_SAUCES_PER_ROLL, legacyCustomization, MAX_NOTES, MAX_QUANTITY } from '../dishes/configuration';
 import type { DishCustomization } from '../dishes/types';
 import { useDialogReturnFocus } from '../hooks/useDialogReturnFocus';
 import { COLORS } from '../theme';
 import { MenuImage } from './MenuImage';
 import { StoreClosedNotice } from './StoreClosedNotice';
 import { RollChoices } from './RollChoices';
+
+function RollSauceChoices({ label, selected, onChange }: {
+  label: string; selected: string[]; onChange: (ids: string[]) => void;
+}) {
+  return (
+    <Box component="fieldset" sx={{ border: 0, p: 0, m: 0, minWidth: 0 }}>
+      <Typography component="legend" sx={{ fontWeight: 700 }}>{label}</Typography>
+      <Typography variant="body2" color="text.secondary" role="status">
+        נותרו {Math.max(0, FREE_SAUCES_PER_ROLL - selected.length)} רטבים בחינם לרול
+      </Typography>
+      <Typography variant="body2" color="text.secondary">כל רוטב מעבר ל-{FREE_SAUCES_PER_ROLL} עולה ₪{EXTRA_SAUCE_PRICE} לרול.</Typography>
+      <FormGroup sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
+        {sauces.items.map((sauce) => (
+          <FormControlLabel key={sauce.id} label={sauce.name} sx={{ m: 0 }} control={<Checkbox
+            checked={selected.includes(sauce.id)}
+            onChange={(_, checked) => onChange(checked ? [...selected, sauce.id] : selected.filter((id) => id !== sauce.id))}
+          />} />
+        ))}
+      </FormGroup>
+    </Box>
+  );
+}
 
 export function DishDetailsDialog({ open, onClose, productId, line }: {
   open: boolean; onClose: () => void; productId: string; line?: CartLine;
@@ -40,6 +62,8 @@ export function DishDetailsDialog({ open, onClose, productId, line }: {
   }, [open, productId, line]);
 
   const dish = getDish(activeId);
+  const rollCount = dish.rollCount ?? 0;
+  const rollSauces = selection.rollSauces ?? [];
   const patch = (value: Partial<DishCustomization>) => { setSelection((prev) => ({ ...prev, ...value })); setError(''); };
   const toggle = (key: 'removedIngredients' | 'addons' | 'rollIds', value: string, checked: boolean) => patch({
     [key]: checked ? [...(selection[key] ?? []), value] : (selection[key] ?? []).filter((s) => s !== value),
@@ -62,7 +86,13 @@ export function DishDetailsDialog({ open, onClose, productId, line }: {
   );
   return (
     <Dialog disableRestoreFocus open={open} onClose={onClose} fullWidth maxWidth="md" scroll="paper" aria-labelledby={titleId} aria-describedby={descriptionId}
-      PaperProps={{ dir: 'rtl', sx: { bgcolor: COLORS.bg, color: COLORS.white, border: `1px solid ${COLORS.surfaceBorder}`, borderRadius: { xs: '20px 20px 0 0', sm: 4 }, m: { xs: 0, sm: 3 }, width: { xs: '100%', sm: 'calc(100% - 48px)' }, maxHeight: { xs: '94dvh', sm: '90dvh' } } }}
+      PaperProps={{ dir: 'rtl', sx: {
+        bgcolor: '#000', backgroundImage: 'none', color: COLORS.white,
+        border: `1px solid ${COLORS.surfaceBorder}`, borderRadius: { xs: '20px 20px 0 0', sm: 4 },
+        m: { xs: 0, sm: 3 }, width: { xs: '100%', sm: 'calc(100% - 48px)' }, maxHeight: { xs: '94dvh', sm: '90dvh' },
+        '& .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(247, 244, 239, 0.42)' },
+        '& .MuiInputLabel-root.Mui-focused': { color: 'primary.light' },
+      } }}
       sx={{ '& .MuiDialog-container': { alignItems: { xs: 'flex-end', sm: 'center' } } }}>
       <DialogTitle component="div" id={`${titleId}-header`} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, borderBottom: `1px solid ${COLORS.surfaceBorder}` }}>
         <Typography id={titleId} component="h2" sx={{ fontWeight: 800, fontSize: { xs: '1.1rem', sm: '1.35rem' } }}>{dish.name}</Typography>
@@ -126,6 +156,15 @@ export function DishDetailsDialog({ open, onClose, productId, line }: {
               <FormGroup>{dish.optionalAddons.map((addon) => <FormControlLabel key={addon.name} label={`${addon.name} (+₪${addon.price})`} control={<Checkbox
                 checked={selection.addons?.includes(addon.name) ?? false} onChange={(_, checked) => toggle('addons', addon.name, checked)} />} />)}</FormGroup>
             </Box>}
+            {!!rollCount && !!sauces.items.length && <Stack spacing={2}>
+              {quantity > 1 && <Typography variant="body2" color="text.secondary">בחירת הרטבים חלה על כל אחת מ-{quantity} המנות בכמות שבחרתם.</Typography>}
+              {Array.from({ length: rollCount }, (_, index) => (
+                <RollSauceChoices key={index} label={rollCount === 1 ? 'בחירת רטבים' : `רטבים לרול ${index + 1}`}
+                  selected={rollSauces[index] ?? []}
+                  onChange={(ids) => patch({ rollSauces: Array.from({ length: rollCount }, (_, i) => i === index ? ids : rollSauces[i] ?? []) })}
+                />
+              ))}
+            </Stack>}
             <TextField label="בקשות מיוחדות למנה" placeholder="למשל: בלי חריף, לחתוך ל-10 יחידות" fullWidth multiline minRows={3}
               value={notes} onChange={(e) => setNotes(e.target.value)} inputProps={{ maxLength: MAX_NOTES }} helperText={`${notes.length}/${MAX_NOTES}`} />
             <Stack direction="row" alignItems="center" justifyContent="space-between">
@@ -139,7 +178,7 @@ export function DishDetailsDialog({ open, onClose, productId, line }: {
           </Stack>
         </Box>
       </DialogContent>
-      <DialogActions sx={{ display: 'block', p: 2, pb: 'max(16px, env(safe-area-inset-bottom))', bgcolor: COLORS.bgElevated, borderTop: `1px solid ${COLORS.surfaceBorder}` }}>
+      <DialogActions sx={{ display: 'block', p: 2, pb: 'max(16px, env(safe-area-inset-bottom))', borderTop: `1px solid ${COLORS.surfaceBorder}` }}>
         <Stack spacing={1}>
           <StoreClosedNotice />
           {error && <Alert severity="error">{error}</Alert>}

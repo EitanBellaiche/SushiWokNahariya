@@ -1,4 +1,4 @@
-import { buildYourOwn, drinks, specials, sushiBox, wok, WOK_PROTEIN_CHOICES } from '../data/menu';
+import { buildYourOwn, drinks, sauces, specials, sushiBox, wok, WOK_PROTEIN_CHOICES } from '../data/menu';
 import { PROMO } from '../data/business';
 import { parseAddonPrice } from '../cart/pricing';
 import type { CartLine } from '../cart/types';
@@ -7,6 +7,8 @@ import type { DishCustomization, RollSelection } from './types';
 
 export const MAX_QUANTITY = 99;
 export const MAX_NOTES = 500;
+export const FREE_SAUCES_PER_ROLL = 3;
+export const EXTRA_SAUCE_PRICE = 2;
 
 function check(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -26,7 +28,10 @@ export function normalizeCustomization(input: unknown): DishCustomization {
   for (const [key, value] of Object.entries(source)) {
     if (value === undefined) continue;
     if (['removedIngredients', 'addons', 'rollIds'].includes(key)) result[key] = stringList(value).sort();
-    else if (key === 'units') {
+    else if (key === 'rollSauces') {
+      check(Array.isArray(value) && value.length <= 30, 'בחירת רטבים לא תקינה');
+      result[key] = value.map((ids) => stringList(ids).sort());
+    } else if (key === 'units') {
       // Repeats are meaningful here (e.g. 2 × beef), so only the order is normalized.
       check(Array.isArray(value) && value.length <= 30 && value.every((v) => typeof v === 'string' && v.length <= 150), 'בחירה לא תקינה');
       result[key] = [...value].sort();
@@ -91,6 +96,7 @@ export function configureDish(productId: string, input: unknown, partial = false
   const dish = getDish(productId);
   const c = normalizeCustomization(input);
   const allowed = dish.kind === 'roll' ? ['roll'] : dish.kind === 'promo' ? ['roll', 'wokId', 'protein'] : dish.kind === 'box' ? ['rollIds'] : ['removedIngredients', 'addons', 'choice', 'drink', 'side', 'units'];
+  if (dish.rollCount) allowed.push('rollSauces');
   check(Object.keys(c).every((key) => allowed.includes(key)), 'בחירה אינה מתאימה למנה');
   let unitPrice = dish.numericPrice ?? 0;
   const options: string[] = [];
@@ -148,6 +154,20 @@ export function configureDish(productId: string, input: unknown, partial = false
       unitPrice += addon.price;
       options.push(`תוספת: ${addon.name} (+₪${addon.price})`);
     }
+  }
+  if (c.rollSauces) {
+    check(c.rollSauces.length <= (dish.rollCount ?? 0), 'בחירת רטבים לא תקינה');
+    for (const [index, ids] of c.rollSauces.entries()) {
+      if (!ids.length) continue;
+      const selected = sauces.items.filter((sauce) => ids.includes(sauce.id));
+      check(selected.length === ids.length, 'רוטב אינו זמין לבחירה');
+      unitPrice += Math.max(0, ids.length - FREE_SAUCES_PER_ROLL) * EXTRA_SAUCE_PRICE;
+      const label = dish.rollCount === 1 ? 'רטבים' : `רטבים לרול ${index + 1}`;
+      options.push(`${label}: ${selected.map((sauce) => sauce.name).join(', ')}`);
+    }
+    // Preserve empty groups before a selected roll, while keeping empty selections equivalent.
+    while (c.rollSauces[c.rollSauces.length - 1]?.length === 0) c.rollSauces.pop();
+    if (!c.rollSauces.length) delete c.rollSauces;
   }
   return { name: dish.name, unitPrice, options, customization: c };
 }

@@ -147,6 +147,8 @@ export const IMAGES = {
   crispyCucumberChicken: img('crispy-cucumber-chicken.png'),
   mushroomNoodles: img('mushroom-noodles.png'),
   spicyWok: img('spicy-wok.png'),
+  tigerRoll: img('tiger-roll.webp'),
+  classicCombo: img('classic-combo.webp'),
 };
 
 export const starters: MenuCategory = {
@@ -284,6 +286,7 @@ export const specials: MenuCategory = {
     { id: 'veggie-roll', name: 'ווגי רול (8 יח׳)', description: 'בטטה, אבוקדו, מלפפון וקנפיו במעטפת אבוקדו ובטטה, שבבי טמפורה, קריספי בטטה, בצל ירוק ושומשום', price: '₪49', numericPrice: 49, image: IMAGES.veggieRoll },
     { id: 'futomaki-tempura', name: 'פוטומאקי טמפורה (8 יח׳)', description: 'סלמון, אבוקדו, קנפיו, מלפפון ובצל ירוק, בציפוי טמפורה פריכה', price: '₪52', numericPrice: 52, image: IMAGES.futomakiTempura },
     { id: 'rolls-royce', name: 'רולס רויס (8 יח׳)', description: 'סלמון, טונה אדומה, דג לבן ואבוקדו במעטפת עירית ושומשום קלוי', price: '₪62', numericPrice: 62, image: IMAGES.rollsRoyce },
+    { id: 'tiger-roll', name: 'TIGER ROLL', description: 'אבוקדו, מלפפון ובטטה עטופים בסלמון צרוב, טריאקי לימון ובצל ירוק.', price: '₪52', numericPrice: 52, image: IMAGES.tigerRoll },
   ],
 };
 
@@ -307,6 +310,7 @@ export type ComboItem = {
   price: string;
   numericPrice: number;
   bullets: string[];
+  rollCount: number;
   image?: string;
   /** Required choice, same mechanism as MenuItem.addonChoices. */
   addonChoices?: MenuAddon[];
@@ -323,6 +327,7 @@ export const combos: { id: string; navLabel: string; title: string; items: Combo
       name: 'קומבינציית סלמון (18 יח׳)',
       price: '₪119',
       numericPrice: 119,
+      rollCount: 2,
       bullets: [
         '8 יח׳ I/O סלמון, אבוקדו ובטטה, במעטפת סלמון',
         '8 יח׳ I/O סלמון, טמאגו, מלפפון ובצל ירוק, במעטפת סלמון',
@@ -340,6 +345,7 @@ export const combos: { id: string; navLabel: string; title: string; items: Combo
       name: 'קומבינציה מטוגנת (12 יח׳)',
       price: '₪84',
       numericPrice: 84,
+      rollCount: 2,
       bullets: [
         '8 יח׳ I/O סלמון, אבוקדו ובטטה בטמפורה ופנקו',
         '4 יח׳ סנדוויץ׳ סושי סלמון, אבוקדו בטמפורה ופנקו',
@@ -351,12 +357,26 @@ export const combos: { id: string; navLabel: string; title: string; items: Combo
       name: 'קומבינציה צמחונית (24 יח׳)',
       price: '₪88',
       numericPrice: 88,
+      rollCount: 3,
       bullets: [
         '8 יח׳ I/O בטטה, מלפפון, אבוקדו במעטפת בצל ירוק',
         '8 יח׳ פוטומאקי מלפפון, אבוקדו, גזר ועירית',
         '8 יח׳ מאקי אבוקדו',
       ],
       image: IMAGES.veggieCombo,
+    },
+    {
+      id: 'classic-combo',
+      name: 'הקומבינציה הקלאסית (24 יח׳)',
+      price: '₪96',
+      numericPrice: 96,
+      rollCount: 3,
+      bullets: [
+        '8 יח׳ רול סלמון, אבוקדו וקנפיו.',
+        '8 יח׳ רול סלמון בטמפורה ומלפפון.',
+        '8 יח׳ מאקי אבוקדו.',
+      ],
+      image: IMAGES.classicCombo,
     },
   ],
 };

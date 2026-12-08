@@ -1,8 +1,8 @@
-import { buildYourOwn, combos, IMAGES, partyTrays, simpleCategories, sushiBox } from '../data/menu';
+import { buildYourOwn, combos, IMAGES, partyTrays, simpleCategories, specials, sushiBox } from '../data/menu';
 import type { MenuItem } from '../data/menu';
 import { PROMO } from '../data/business';
 
-export type Dish = MenuItem & { kind?: 'roll' | 'box' | 'promo'; rollType?: string };
+export type Dish = MenuItem & { kind?: 'roll' | 'box' | 'promo'; rollType?: string; rollCount?: number };
 
 // Only ingredients explicitly named in the existing dish descriptions. Unknown
 // compositions stay unspecified; they are never inferred from a photograph.
@@ -27,6 +27,7 @@ const ingredients: Record<string, string[]> = {
   'veggie-roll': ['בטטה', 'אבוקדו', 'מלפפון', 'קנפיו', 'שבבי טמפורה', 'קריספי בטטה', 'בצל ירוק', 'שומשום'],
   'futomaki-tempura': ['סלמון', 'אבוקדו', 'קנפיו', 'מלפפון', 'בצל ירוק', 'טמפורה'],
   'rolls-royce': ['סלמון', 'טונה אדומה', 'דג לבן', 'אבוקדו', 'עירית', 'שומשום קלוי'],
+  'tiger-roll': ['אבוקדו', 'מלפפון', 'בטטה', 'סלמון צרוב', 'טריאקי לימון', 'בצל ירוק'],
 };
 
 /** Rebuilt in place by rebuildCatalog() whenever admin changes are applied to the menu data. */
@@ -36,6 +37,7 @@ function buildDishes(): Dish[] {
   return [
   ...simpleCategories.flatMap((category) => category.items.map((item) => ({
     ...item,
+    rollCount: category.id === specials.id ? 1 : undefined,
     description: [item.description, category.subtitle].filter(Boolean).join('. ') || undefined,
     ingredients: item.ingredients ?? ingredients[item.id],
     // Coatings, fish and a dish's base aren't offered as removable by default.
@@ -46,13 +48,13 @@ function buildDishes(): Dish[] {
   ...partyTrays.items.map((item) => ({ ...item, description: `${item.description}. ${partyTrays.intro}` })),
   { ...sushiBox, name: sushiBox.title, kind: 'box' },
   ...buildYourOwn.rollPrices.map((roll): Dish => ({
-    id: `build-${roll.type}`, name: `${roll.type} (הרכבה אישית)`, kind: 'roll', rollType: roll.type,
+    id: `build-${roll.type}`, name: `${roll.type} (הרכבה אישית)`, kind: 'roll', rollType: roll.type, rollCount: 1,
     price: `דג ₪${roll.fish} · צמחוני ₪${roll.veggie}`, image: roll.image ?? IMAGES.buildYourOwnHero,
     description: [roll.description, roll.singleChoice ? 'בחרו מרכיב אחד: דג או תוספת' : `דג: 1 דג ועד ${roll.vegCountFish} תוספות. צמחוני: עד ${roll.vegCountVeggie} תוספות.`].filter(Boolean).join('. '),
   })),
   { id: 'promo-wok-roll', name: PROMO.text, price: `₪${PROMO.numericPrice}`, numericPrice: PROMO.numericPrice,
     description: 'מוקפץ לבחירה ורול I/O או פוטומאקי בהרכבה עצמית. חלבון, שדרוג לדג, מעטפות וציפויים בתוספת תשלום לפי התפריט.',
-    image: IMAGES.promo, kind: 'promo' },
+    image: IMAGES.promo, kind: 'promo', rollCount: 1 },
   ];
 }
 

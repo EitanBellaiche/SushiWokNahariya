@@ -7,8 +7,8 @@ export function normalizeLine(input: AddLineInput): Omit<CartLine, 'lineId'> {
   return configuredLine(input.productId, input.customization ?? legacyCustomization({ productId: input.productId, options: input.options ?? [] }), input.quantity ?? 1, input.notes ?? '');
 }
 
-export function lineKey(line: Pick<CartLine, 'productId' | 'options' | 'notes'>): string {
-  return JSON.stringify([line.productId, [...line.options].sort(), line.notes?.trim() ?? '']);
+export function lineKey(line: Pick<CartLine, 'productId' | 'options' | 'notes' | 'customization'>): string {
+  return JSON.stringify([line.productId, [...line.options].sort(), line.notes?.trim() ?? '', line.customization?.rollSauces]);
 }
 
 export function addCartLine(items: CartLine[], input: AddLineInput, lineId: string): CartLine[] {
