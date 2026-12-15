@@ -81,15 +81,6 @@ export function HomePage({ live = true }: { live?: boolean }) {
         />
       </Box>
 
-      <Box sx={{ textAlign: 'center', px: 2, pt: 2 }}>
-        <Typography component="h1" variant="h5" sx={{ fontWeight: 800 }}>
-          {t('משלוחי סושי בנהריה')}
-        </Typography>
-        <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-          {t('סושי כשר, רולים ומנות ווק להזמנה בנהריה למשלוח או לאיסוף עצמי.')}
-        </Typography>
-      </Box>
-
       {live && <StoreStatusBanner />}
 
       <Box id="menu-top" sx={{ scrollMarginTop: headerControlsHeight }}>
