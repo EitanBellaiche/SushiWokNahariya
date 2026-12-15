@@ -39,6 +39,7 @@ const options = {
     MuiButton: {
       styleOverrides: {
         root: { borderRadius: 999 },
+        startIcon: { margin: 0, marginInlineEnd: '0.5em' },
       },
     },
     MuiCssBaseline: {

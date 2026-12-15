@@ -78,3 +78,31 @@ test('legal links stay in the selected language and switch to the equivalent pag
   await expect(page).toHaveURL(/\/en\/terms$/);
   await expect(page.locator('head link[rel="canonical"]')).toHaveAttribute('href', 'https://www.sushiwoknahariya.com/en/terms');
 });
+
+test('mobile order icons follow the reading direction with space before the label', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile', 'The order bar is mobile-only');
+  await page.clock.setFixedTime(new Date('2026-11-08T10:00:00Z'));
+
+  const cases = [
+    { path: '/', group: 'פעולות הזמנה מהירות', rtl: true },
+    { path: '/en/', group: 'Quick ordering actions', rtl: false },
+    { path: '/ru/', group: 'Быстрый заказ', rtl: false },
+  ];
+
+  for (const { path, group, rtl } of cases) {
+    await page.goto(path);
+    const links = page.getByRole('group', { name: group }).getByRole('link');
+    await expect(links).toHaveCount(2);
+    for (const link of await links.all()) {
+      const gap = await link.evaluate((button, rtl) => {
+        const icon = button.querySelector('svg')!.getBoundingClientRect();
+        const label = Array.from(button.childNodes).find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim())!;
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        const text = range.getBoundingClientRect();
+        return rtl ? icon.left - text.right : text.left - icon.right;
+      }, rtl);
+      expect(gap).toBeGreaterThanOrEqual(4);
+    }
+  }
+});

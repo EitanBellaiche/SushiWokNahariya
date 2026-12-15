@@ -104,7 +104,7 @@ function CartLineRow({
           onClick={() => removeLine(line.lineId)}
           startIcon={<DeleteOutlineRoundedIcon fontSize="small" />}
           size="small"
-          sx={{ color: COLORS.textMuted, fontSize: '0.78rem', '& .MuiButton-startIcon': { ml: 0.4, mr: 0 } }}
+          sx={{ color: COLORS.textMuted, fontSize: '0.78rem' }}
         >{t("הסר")}</Button>
       </Stack>
     </Stack>
@@ -393,7 +393,7 @@ function CheckoutStep() {
           startIcon={<WhatsAppIcon />}
           onClick={handleSubmit}
           disabled={isSubmitting || !storeOpen}
-          sx={{ minHeight: 52, fontSize: '1rem', '& .MuiButton-startIcon': { ml: 0.8, mr: 0 } }}
+          sx={{ minHeight: 52, fontSize: '1rem' }}
         >{t("שליחת ההזמנה ב-WhatsApp")}</Button>
         <Button disabled={isSubmitting} onClick={backToCart} sx={{ color: COLORS.textMuted }}>{t("חזרה לעגלה")}</Button>
       </Stack>

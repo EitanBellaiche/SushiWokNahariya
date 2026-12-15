@@ -109,7 +109,7 @@ export default function AdminPage() {
         <Container maxWidth="md" sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 1 }}>
           <Box component="img" src={IMAGES.logo} alt="סושי ווק נהריה" sx={{ height: 44, width: 'auto' }} />
           <Typography component="h1" sx={{ fontWeight: 800, fontSize: '1.15rem', flex: 1 }}>ניהול המסעדה</Typography>
-          {auth === 'in' && <Button onClick={logout} startIcon={<LogoutRoundedIcon />} sx={{ minHeight: 44, color: COLORS.white, '& .MuiButton-startIcon': { ml: 0.75, mr: 0 } }}>התנתקות</Button>}
+          {auth === 'in' && <Button onClick={logout} startIcon={<LogoutRoundedIcon />} sx={{ minHeight: 44, color: COLORS.white }}>התנתקות</Button>}
         </Container>
         {auth === 'in' && (
           <Tabs value={tab} onChange={(_, value) => setTab(value)} variant="fullWidth" sx={{ maxWidth: 900, mx: 'auto', '& .MuiTab-root': { minHeight: 56, fontSize: '0.95rem', fontWeight: 700 } }}>
@@ -225,7 +225,7 @@ function HoursTab({ draft, setDraft, paused, busy, onTogglePause }: TabProps & {
         </Typography>
         <Button fullWidth variant="contained" disabled={busy} onClick={onTogglePause} color={paused ? 'success' : 'primary'}
           startIcon={paused ? <PlayCircleFilledRoundedIcon /> : <PauseCircleFilledRoundedIcon />}
-          sx={{ minHeight: 64, fontSize: '1.1rem', '& .MuiButton-startIcon': { ml: 1, mr: 0 } }}>
+          sx={{ minHeight: 64, fontSize: '1.1rem' }}>
           {paused ? 'חידוש קבלת הזמנות' : 'עצירת קבלת הזמנות'}
         </Button>
       </Paper>
@@ -406,7 +406,7 @@ function DishEditor({ dish, override = {}, onChange }: { dish: AdminDish; overri
             </Box>
           )}
           {changed && <Button startIcon={<RestartAltRoundedIcon />} onClick={() => onChange({ name: dish.name, price: dish.price, description: dish.description, disabledOptions: [] })}
-            sx={{ alignSelf: 'flex-start', minHeight: 44, color: COLORS.textSecondary, '& .MuiButton-startIcon': { ml: 0.75, mr: 0 } }}>החזרה לפרטים המקוריים</Button>}
+            sx={{ alignSelf: 'flex-start', minHeight: 44, color: COLORS.textSecondary }}>החזרה לפרטים המקוריים</Button>}
         </Stack>
       </Collapse>
     </Box>

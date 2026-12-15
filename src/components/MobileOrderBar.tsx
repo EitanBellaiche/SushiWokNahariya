@@ -49,7 +49,6 @@ export function MobileOrderBar() {
             bgcolor: COLORS.bgElevated,
             borderColor: alpha(COLORS.red, 0.5),
             boxShadow: `0 14px 30px ${alpha('#000', 0.35)}`,
-            '& .MuiButton-startIcon': { ml: 0.7, mr: 0 },
             '&:hover': { borderColor: COLORS.red, bgcolor: COLORS.bgElevated },
           }}
         >{t("התקשר")}</Button>
@@ -65,7 +64,6 @@ export function MobileOrderBar() {
               borderRadius: 999,
               fontSize: '0.88rem',
               boxShadow: `0 14px 30px ${alpha(COLORS.red, 0.4)}`,
-              '& .MuiButton-startIcon': { ml: 0.7, mr: 0 },
             }}
           >{t('ההזמנה שלי · {0} פריטים · ₪{1}', totalItems, totalPrice)}
           </Button>
@@ -83,7 +81,6 @@ export function MobileOrderBar() {
               borderRadius: 999,
               fontSize: '0.95rem',
               boxShadow: `0 14px 30px ${alpha(COLORS.red, 0.4)}`,
-              '& .MuiButton-startIcon': { ml: 0.7, mr: 0 },
             }}
           >
             {storeOpen ? t('הזמן עכשיו') : t('המקום סגור כרגע')}

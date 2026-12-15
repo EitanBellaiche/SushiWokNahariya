@@ -112,7 +112,6 @@ export function AddToCartButton({ productId, name, unitPrice, fullWidth, compact
         border: '1px solid',
         borderColor: alpha(COLORS.red, 0.5),
         transition: 'background-color 0.15s ease',
-        '& .MuiButton-startIcon': { ml: 0.5, mr: 0 },
         '&:hover': { bgcolor: alpha(COLORS.red, 0.18) },
       }}
     >{t("פרטים והתאמה")}</Button>

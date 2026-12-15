@@ -147,7 +147,7 @@ export function Header({ overlay }: { overlay: boolean }) {
               disabled={!storeOpen}
               startIcon={<WhatsAppIcon />}
               fullWidth
-              sx={{ py: 1.2, '& .MuiButton-startIcon': { ml: 0.8, mr: 0 } }}
+              sx={{ py: 1.2 }}
             >
               {storeOpen ? t('הזמן עכשיו') : t('המקום סגור כרגע')}
             </Button>
@@ -156,7 +156,7 @@ export function Header({ overlay }: { overlay: boolean }) {
               href={`tel:${BUSINESS.phone}`}
               startIcon={<PhoneEnabledIcon />}
               fullWidth
-              sx={{ py: 1.1, color: COLORS.white, borderColor: alpha(COLORS.white, 0.24), '& .MuiButton-startIcon': { ml: 0.8, mr: 0 } }}
+              sx={{ py: 1.1, color: COLORS.white, borderColor: alpha(COLORS.white, 0.24) }}
             >
               {BUSINESS.phoneDisplay}
             </Button>
