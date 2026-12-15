@@ -1,5 +1,5 @@
 import { useTranslation } from '../i18n/LocaleContext';
-import { Box, Typography } from '@mui/material';
+import { Box } from '@mui/material';
 import { StoreStatusBanner } from '../components/StoreStatusBanner';
 import { MenuNav } from '../components/MenuNav';
 import { CategoryShortcuts } from '../components/CategoryShortcuts';
