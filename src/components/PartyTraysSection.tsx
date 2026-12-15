@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n/LocaleContext';
 import { Box, ButtonBase, Container, Stack, Typography, alpha } from '@mui/material';
 import { useDishDetails } from '../dishes/DishDetailsContext';
 import { partyTrays } from '../data/menu';
@@ -10,6 +11,7 @@ import { MenuImage } from './MenuImage';
 import { AddToCartButton } from './AddToCartButton';
 
 function TrayCard({ tray, index }: { tray: MenuItem; index: number }) {
+  const t = useTranslation();
   const openDish = useDishDetails();
   return (
     <Reveal delay={index * 80}>
@@ -23,11 +25,11 @@ function TrayCard({ tray, index }: { tray: MenuItem; index: number }) {
           bgcolor: COLORS.surface,
         }}
       >
-        <MenuImage src={tray.image} alt={`${tray.name} – ${BUSINESS.nameHe}`} aspectRatio="16 / 10" rounded={0} eager={index === 0} />
+        <MenuImage src={tray.image} alt={`${t(tray.name)} – ${t(BUSINESS.nameHe)}`} aspectRatio="16 / 10" rounded={0} eager={index === 0} />
         <Stack spacing={0.5} sx={{ p: 2.25 }}>
           <Stack direction="row" justifyContent="space-between" alignItems="baseline" gap={1}>
             <Typography component="h3" sx={{ fontSize: '1.1rem', fontWeight: 800, color: COLORS.white }}>
-              <ButtonBase onClick={(e) => { e.stopPropagation(); openDish(tray.id); }} aria-haspopup="dialog" sx={{ font: 'inherit', color: 'inherit', textAlign: 'start' }}>{tray.name}</ButtonBase>
+              <ButtonBase onClick={(e) => { e.stopPropagation(); openDish(tray.id); }} aria-haspopup="dialog" sx={{ font: 'inherit', color: 'inherit', textAlign: 'start' }}>{t(tray.name)}</ButtonBase>
             </Typography>
             <Typography
               sx={{
@@ -43,7 +45,7 @@ function TrayCard({ tray, index }: { tray: MenuItem; index: number }) {
               {tray.price}
             </Typography>
           </Stack>
-          <Typography sx={{ fontSize: '0.88rem', color: COLORS.textSecondary }}>{tray.description}</Typography>
+          <Typography sx={{ fontSize: '0.88rem', color: COLORS.textSecondary }}>{tray.description && t(tray.description)}</Typography>
           <Box sx={{ pt: 0.5 }}>
             <AddToCartButton productId={tray.id} name={tray.name} unitPrice={tray.numericPrice} fullWidth />
           </Box>

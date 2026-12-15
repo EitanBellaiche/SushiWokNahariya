@@ -1,4 +1,5 @@
-import { Box } from '@mui/material';
+import { useTranslation } from '../i18n/LocaleContext';
+import { Box, Typography } from '@mui/material';
 import { StoreStatusBanner } from '../components/StoreStatusBanner';
 import { MenuNav } from '../components/MenuNav';
 import { CategoryShortcuts } from '../components/CategoryShortcuts';
@@ -18,6 +19,7 @@ import { getDish } from '../dishes/catalog';
 import { headerControlsHeight } from '../components/Header';
 
 const sectionIds = navCategories.map((cat) => cat.id);
+const highFetchPriority = { fetchpriority: 'high' };
 const openingArtwork = '/opening-hero.webp';
 
 // One render function per category id — navCategories (the single source of
@@ -41,13 +43,13 @@ const sectionRenderers: Record<string, () => JSX.Element> = {
   [drinks.id]: () => <CompactMenuSection key={drinks.id} category={drinks} />,
 };
 
-export function HomePage() {
+export function HomePage({ live = true }: { live?: boolean }) {
+  const t = useTranslation();
   const activeId = useActiveSection(sectionIds);
 
   return (
     <Box id="top" component="main">
       <Box
-        component="h1"
         sx={{
           m: 0,
           position: 'relative',
@@ -65,10 +67,10 @@ export function HomePage() {
         <Box
           component="img"
           src={openingArtwork}
-          alt="Sushi Wok Nahariya – הטעם האסייתי של נהריה"
+          alt={t("Sushi Wok Nahariya – הטעם האסייתי של נהריה")}
           width={1199}
           height={1312}
-          fetchPriority="high"
+          {...highFetchPriority}
           sx={{
             position: 'relative',
             display: 'block',
@@ -79,7 +81,16 @@ export function HomePage() {
         />
       </Box>
 
-      <StoreStatusBanner />
+      <Box sx={{ textAlign: 'center', px: 2, pt: 2 }}>
+        <Typography component="h1" variant="h5" sx={{ fontWeight: 800 }}>
+          {t('משלוחי סושי בנהריה')}
+        </Typography>
+        <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+          {t('סושי כשר, רולים ומנות ווק להזמנה בנהריה למשלוח או לאיסוף עצמי.')}
+        </Typography>
+      </Box>
+
+      {live && <StoreStatusBanner />}
 
       <Box id="menu-top" sx={{ scrollMarginTop: headerControlsHeight }}>
         <MenuNav activeId={activeId} />

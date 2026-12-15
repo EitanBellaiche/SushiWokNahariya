@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n/LocaleContext';
 import { Box, Button, alpha } from '@mui/material';
 import PhoneEnabledIcon from '@mui/icons-material/PhoneEnabled';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
@@ -7,13 +8,14 @@ import { useCart } from '../cart/CartContext';
 import { COLORS } from '../theme';
 
 export function MobileOrderBar() {
+  const t = useTranslation();
   const { totalItems, totalPrice, openCart, storeOpen } = useCart();
   const hasItems = totalItems > 0;
 
   return (
     <Box
       role="group"
-      aria-label="פעולות הזמנה מהירות"
+      aria-label={t("פעולות הזמנה מהירות")}
       sx={{
         position: 'fixed',
         left: 0,
@@ -50,9 +52,7 @@ export function MobileOrderBar() {
             '& .MuiButton-startIcon': { ml: 0.7, mr: 0 },
             '&:hover': { borderColor: COLORS.red, bgcolor: COLORS.bgElevated },
           }}
-        >
-          התקשר
-        </Button>
+        >{t("התקשר")}</Button>
 
         {hasItems ? (
           <Button
@@ -67,8 +67,7 @@ export function MobileOrderBar() {
               boxShadow: `0 14px 30px ${alpha(COLORS.red, 0.4)}`,
               '& .MuiButton-startIcon': { ml: 0.7, mr: 0 },
             }}
-          >
-            ההזמנה שלי · {totalItems} פריטים · ₪{totalPrice}
+          >{t('ההזמנה שלי · {0} פריטים · ₪{1}', totalItems, totalPrice)}
           </Button>
         ) : (
           <Button
@@ -87,7 +86,7 @@ export function MobileOrderBar() {
               '& .MuiButton-startIcon': { ml: 0.7, mr: 0 },
             }}
           >
-            {storeOpen ? 'הזמן עכשיו' : 'המקום סגור כרגע'}
+            {storeOpen ? t('הזמן עכשיו') : t('המקום סגור כרגע')}
           </Button>
         )}
       </Box>

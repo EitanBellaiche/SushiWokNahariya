@@ -81,7 +81,7 @@ type CartContextValue = {
 
   /** Whether the store is currently within ordering hours. */
   storeOpen: boolean;
-  /** Human-readable Hebrew "reopens ..." label, set whenever storeOpen is false. */
+  /** Localized "reopens ..." label, set whenever storeOpen is false. */
   reopensLabel: string;
   /** True when the restaurant stopped accepting orders from the admin page. */
   ordersPaused: boolean;

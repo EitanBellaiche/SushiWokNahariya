@@ -48,6 +48,7 @@ export default function AdminPage() {
 
   React.useEffect(() => {
     document.title = 'ניהול | סושי ווק נהריה';
+    if (document.head.querySelector('meta[name="robots"]')) return;
     const robots = document.createElement('meta');
     robots.name = 'robots';
     robots.content = 'noindex, nofollow';

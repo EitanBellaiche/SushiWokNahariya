@@ -1,3 +1,5 @@
+import { useLocale, useTranslation } from '../i18n/LocaleContext';
+import { translateCartOption, translateOrderError, translateRollDetails } from '../i18n/translate';
 import React from 'react';
 import {
   Alert,
@@ -50,6 +52,7 @@ function CartLineRow({
 }: {
   line: CartLine;
 }) {
+  const t = useTranslation();
   const { updateQuantity, removeLine, storeOpen } = useCart();
   const openDish = useDishDetails();
   return (
@@ -57,9 +60,9 @@ function CartLineRow({
       <Stack direction="row" alignItems="flex-start" justifyContent="space-between" gap={1}>
         <Box sx={{ minWidth: 0 }}>
           <Typography sx={{ fontWeight: 700, fontSize: '0.92rem', color: COLORS.white }}>
-            {line.quantity}× {line.name}
+            {line.quantity}× {translateRollDetails(t, t(line.name))}
           </Typography>
-          <Typography sx={{ fontSize: '0.78rem', color: COLORS.textMuted }}>₪{line.unitPrice} ליחידה</Typography>
+          <Typography sx={{ fontSize: '0.78rem', color: COLORS.textMuted }}>₪{line.unitPrice}{" " + t("ליחידה")}</Typography>
         </Box>
         <Typography sx={{ fontWeight: 800, fontSize: '0.95rem', color: COLORS.red, whiteSpace: 'nowrap' }}>
           ₪{line.unitPrice * line.quantity}
@@ -70,18 +73,18 @@ function CartLineRow({
         <Stack spacing={0.2} sx={{ pr: 0.5 }}>
           {line.options.map((opt) => (
             <Typography key={opt} sx={{ fontSize: '0.76rem', color: COLORS.textSecondary }}>
-              {opt}
+              {translateCartOption(t, opt)}
             </Typography>
           ))}
         </Stack>
       )}
 
-      {line.notes && <Typography sx={{ fontSize: '0.8rem', color: COLORS.textSecondary, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>בקשות מיוחדות למנה: {line.notes}</Typography>}
-      <Button onClick={() => openDish(line.productId, line)} aria-label={`עריכת ${line.name}`} size="small" sx={{ alignSelf: 'flex-start', color: COLORS.red }}>עריכת מנה</Button>
+      {line.notes && <Typography sx={{ fontSize: '0.8rem', color: COLORS.textSecondary, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{t("בקשות מיוחדות למנה:") + " "}{line.notes}</Typography>}
+      <Button onClick={() => openDish(line.productId, line)} aria-label={t("עריכת {0}", translateRollDetails(t, t(line.name)))} size="small" sx={{ alignSelf: 'flex-start', color: COLORS.red }}>{t("עריכת מנה")}</Button>
       <Stack direction="row" alignItems="center" justifyContent="space-between">
         <Stack direction="row" alignItems="center" spacing={0.5} sx={{ border: '1px solid', borderColor: COLORS.surfaceBorder, borderRadius: 999 }}>
           <IconButton
-            aria-label="הפחת כמות"
+            aria-label={t("הפחת כמות")}
             onClick={() => updateQuantity(line.lineId, line.quantity - 1)}
             sx={{ color: COLORS.white, width: 40, height: 40 }}
           >
@@ -89,7 +92,7 @@ function CartLineRow({
           </IconButton>
           <Typography sx={{ minWidth: 20, textAlign: 'center', fontWeight: 700 }}>{line.quantity}</Typography>
           <IconButton
-            aria-label="הוסף כמות"
+            aria-label={t("הוסף כמות")}
             disabled={!storeOpen || line.quantity >= MAX_QUANTITY}
             onClick={() => updateQuantity(line.lineId, line.quantity + 1)}
             sx={{ color: COLORS.white, width: 40, height: 40 }}
@@ -102,15 +105,14 @@ function CartLineRow({
           startIcon={<DeleteOutlineRoundedIcon fontSize="small" />}
           size="small"
           sx={{ color: COLORS.textMuted, fontSize: '0.78rem', '& .MuiButton-startIcon': { ml: 0.4, mr: 0 } }}
-        >
-          הסר
-        </Button>
+        >{t("הסר")}</Button>
       </Stack>
     </Stack>
   );
 }
 
 function CartStep() {
+  const t = useTranslation();
   const { items, totalPrice, goToCheckout, storeOpen } = useCart();
   const belowMinimum = totalPrice < DELIVERY_SETTINGS.minOrder;
 
@@ -118,10 +120,8 @@ function CartStep() {
     return (
       <Stack alignItems="center" spacing={1.5} sx={{ py: 6, px: 2 }}>
         <ShoppingCartOutlinedIcon sx={{ fontSize: '2.4rem', color: COLORS.textMuted }} />
-        <Typography sx={{ color: COLORS.textSecondary, textAlign: 'center' }}>העגלה שלכם ריקה</Typography>
-        <Typography sx={{ color: COLORS.textMuted, fontSize: '0.8rem', textAlign: 'center' }}>
-          הוסיפו מנות מהתפריט כדי להתחיל הזמנה
-        </Typography>
+        <Typography sx={{ color: COLORS.textSecondary, textAlign: 'center' }}>{t("העגלה שלכם ריקה")}</Typography>
+        <Typography sx={{ color: COLORS.textMuted, fontSize: '0.8rem', textAlign: 'center' }}>{t("הוסיפו מנות מהתפריט כדי להתחיל הזמנה")}</Typography>
       </Stack>
     );
   }
@@ -143,11 +143,11 @@ function CartStep() {
       >
         <DeliveryTimeNote />
         <Stack direction="row" justifyContent="space-between" alignItems="center">
-          <Typography sx={{ fontWeight: 700, color: COLORS.white }}>סה״כ</Typography>
+          <Typography sx={{ fontWeight: 700, color: COLORS.white }}>{t("סה״כ")}</Typography>
           <Typography sx={{ fontWeight: 900, fontSize: '1.3rem', color: COLORS.red }}>₪{totalPrice}</Typography>
         </Stack>
         <StoreClosedNotice />
-        {belowMinimum && <Alert severity="info" icon={false}>מינימום להזמנה: ₪{DELIVERY_SETTINGS.minOrder}. חסרים ₪{DELIVERY_SETTINGS.minOrder - totalPrice}.</Alert>}
+        {belowMinimum && <Alert severity="info" icon={false}>{t('מינימום להזמנה: ₪{0}. חסרים ₪{1}.', DELIVERY_SETTINGS.minOrder, DELIVERY_SETTINGS.minOrder - totalPrice)}</Alert>}
         <Button
           variant="contained"
           color="primary"
@@ -156,15 +156,15 @@ function CartStep() {
           disabled={!storeOpen || belowMinimum}
           onClick={goToCheckout}
           sx={{ minHeight: 52, fontSize: '1rem' }}
-        >
-          מעבר לפרטי הזמנה
-        </Button>
+        >{t("מעבר לפרטי הזמנה")}</Button>
       </Stack>
     </>
   );
 }
 
 function CheckoutStep() {
+  const locale = useLocale();
+  const t = useTranslation();
   const { totalPrice, backToCart, completeOrder, isSubmitting, storeOpen } = useCart();
   const [name, setName] = React.useState('');
   const [phone, setPhone] = React.useState('');
@@ -188,11 +188,11 @@ function CheckoutStep() {
   const handleSubmit = async () => {
     if (!storeOpen || isSubmitting) return;
     const nextErrors: Record<string, string> = {};
-    if (!name.trim() || name.trim().length < 2) nextErrors.name = 'נא להזין שם מלא';
-    if (!isValidPhone(phone)) nextErrors.phone = 'נא להזין מספר טלפון תקין';
-    if (fulfillment === 'delivery' && !address.trim()) nextErrors.address = 'נא להזין כתובת למשלוח';
-    if (fulfillment === 'delivery' && !deliveryZone) nextErrors.deliveryZone = 'נא לבחור אזור משלוח';
-    if (!paymentMethod) nextErrors.paymentMethod = 'נא לבחור אמצעי תשלום';
+    if (!name.trim() || name.trim().length < 2) nextErrors.name = t('נא להזין שם מלא');
+    if (!isValidPhone(phone)) nextErrors.phone = t('נא להזין מספר טלפון תקין');
+    if (fulfillment === 'delivery' && !address.trim()) nextErrors.address = t('נא להזין כתובת למשלוח');
+    if (fulfillment === 'delivery' && !deliveryZone) nextErrors.deliveryZone = t('נא לבחור אזור משלוח');
+    if (!paymentMethod) nextErrors.paymentMethod = t('נא לבחור אמצעי תשלום');
 
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
@@ -223,7 +223,8 @@ function CheckoutStep() {
       if (target) target.location.href = buildOrderWhatsAppLink(order);
     } catch (error) {
       target?.close();
-      setSubmitError(error instanceof Error && error.name !== 'TypeError' && error.name !== 'TimeoutError' ? error.message : 'לא ניתן לאמת את ההזמנה כרגע. הסל נשמר, נסו שוב.');
+      const message = error instanceof Error && error.name !== 'TypeError' && error.name !== 'TimeoutError' ? error.message : '';
+      setSubmitError(translateOrderError(t, locale, message, 'לא ניתן לאמת את ההזמנה כרגע. הסל נשמר, נסו שוב.'));
     }
   };
 
@@ -231,7 +232,7 @@ function CheckoutStep() {
     <>
       <Stack spacing={2} sx={{ px: 2.25, py: 2, overflowY: 'auto', flex: 1 }}>
         <TextField
-          label="שם מלא"
+          label={t("שם מלא")}
           value={name}
           onChange={(e) => setName(e.target.value)}
           error={!!errors.name}
@@ -240,7 +241,7 @@ function CheckoutStep() {
           size="small"
         />
         <TextField
-          label="מספר טלפון"
+          label={t("מספר טלפון")}
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
           error={!!errors.phone}
@@ -252,21 +253,21 @@ function CheckoutStep() {
         />
 
         <Box>
-          <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 0.5 }}>אופן קבלת ההזמנה</Typography>
+          <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 0.5 }}>{t("אופן קבלת ההזמנה")}</Typography>
           <RadioGroup
             row
             value={fulfillment}
             onChange={(e) => setFulfillment(e.target.value as FulfillmentType)}
           >
-            <FormControlLabel value="pickup" control={<Radio />} label={DELIVERY_SETTINGS.pickupEnabled ? 'איסוף עצמי' : 'איסוף עצמי (לא זמין כרגע)'} disabled={!DELIVERY_SETTINGS.pickupEnabled} />
-            <FormControlLabel value="delivery" control={<Radio />} label={DELIVERY_SETTINGS.deliveryEnabled ? 'משלוח' : 'משלוח (לא זמין כרגע)'} disabled={!DELIVERY_SETTINGS.deliveryEnabled} />
+            <FormControlLabel value="pickup" control={<Radio />} label={DELIVERY_SETTINGS.pickupEnabled ? t('איסוף עצמי') : t('איסוף עצמי (לא זמין כרגע)')} disabled={!DELIVERY_SETTINGS.pickupEnabled} />
+            <FormControlLabel value="delivery" control={<Radio />} label={DELIVERY_SETTINGS.deliveryEnabled ? t('משלוח') : t('משלוח (לא זמין כרגע)')} disabled={!DELIVERY_SETTINGS.deliveryEnabled} />
           </RadioGroup>
         </Box>
 
         {fulfillment === 'delivery' && (
           <Stack spacing={2}>
             <TextField
-              label="כתובת"
+              label={t("כתובת")}
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               error={!!errors.address}
@@ -274,30 +275,28 @@ function CheckoutStep() {
               fullWidth
               size="small"
             />
-            <TextField label="עיר" value={city} onChange={(e) => setCity(e.target.value)} fullWidth size="small" />
+            <TextField label={t("עיר")} value={city} onChange={(e) => setCity(e.target.value)} fullWidth size="small" />
 
             <Box>
-              <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 0.5 }}>אזור משלוח</Typography>
+              <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 0.5 }}>{t("אזור משלוח")}</Typography>
               <RadioGroup value={deliveryZone} onChange={(e) => setDeliveryZone(e.target.value as DeliveryZone)}>
-                <FormControlLabel value="nahariya" control={<Radio />} label={`נהריה (משלוח בתוך העיר) — ₪${DELIVERY_SETTINGS.nahariyaFee}`} />
-                <FormControlLabel value="other" control={<Radio />} label="עיר אחרת — המחיר ייקבע לפי מרחק" />
+                <FormControlLabel value="nahariya" control={<Radio />} label={t("נהריה (משלוח בתוך העיר) — ₪{0}", DELIVERY_SETTINGS.nahariyaFee)} />
+                <FormControlLabel value="other" control={<Radio />} label={t("עיר אחרת — המחיר ייקבע לפי מרחק")} />
               </RadioGroup>
               {deliveryZone === 'other' && (
-                <Alert severity="info" icon={false} sx={{ mt: 1, bgcolor: alpha(COLORS.white, 0.05), color: COLORS.textSecondary }}>
-                  דמי המשלוח לעיר זו ייקבעו לפי מרחק/מיקום ויתואמו איתכם על ידי בית העסק. הסכום הסופי עשוי להשתנות בהתאם.
-                </Alert>
+                <Alert severity="info" icon={false} sx={{ mt: 1, bgcolor: alpha(COLORS.white, 0.05), color: COLORS.textSecondary }}>{t("דמי המשלוח לעיר זו ייקבעו לפי מרחק/מיקום ויתואמו איתכם על ידי בית העסק. הסכום הסופי עשוי להשתנות בהתאם.")}</Alert>
               )}
             </Box>
 
             <TextField
-              label="קומה / דירה (אופציונלי)"
+              label={t("קומה / דירה (אופציונלי)")}
               value={floorApartment}
               onChange={(e) => setFloorApartment(e.target.value)}
               fullWidth
               size="small"
             />
             <TextField
-              label="הערות לשליח (אופציונלי)"
+              label={t("הערות לשליח (אופציונלי)")}
               value={courierNotes}
               onChange={(e) => setCourierNotes(e.target.value)}
               fullWidth
@@ -309,7 +308,7 @@ function CheckoutStep() {
         )}
 
         <TextField
-          label="הערות להזמנה (אופציונלי)"
+          label={t("הערות להזמנה (אופציונלי)")}
           value={orderNotes}
           onChange={(e) => setOrderNotes(e.target.value)}
           fullWidth
@@ -319,77 +318,65 @@ function CheckoutStep() {
         />
 
         <Box ref={paymentRef}>
-          <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 0.5 }}>אמצעי תשלום</Typography>
+          <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 0.5 }}>{t("אמצעי תשלום")}</Typography>
           <RadioGroup
             row
-            aria-label="אמצעי תשלום"
+            aria-label={t("אמצעי תשלום")}
             value={paymentMethod}
             onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
           >
             {PAYMENT_METHODS.map((method) => (
-              <FormControlLabel key={method} value={method} control={<Radio />} label={PAYMENT_METHOD_LABELS[method]} />
+              <FormControlLabel key={method} value={method} control={<Radio />} label={t(PAYMENT_METHOD_LABELS[method])} />
             ))}
           </RadioGroup>
           {errors.paymentMethod && !paymentMethod && <FormHelperText error sx={{ textAlign: 'start' }}>{errors.paymentMethod}</FormHelperText>}
         </Box>
 
         <Alert severity="info" icon={false} sx={{ bgcolor: alpha(COLORS.white, 0.05), color: COLORS.textSecondary }}>
-          <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', color: COLORS.white }}>אין צורך בתשלום באתר</Typography>
-          <Typography sx={{ fontSize: '0.8rem', mt: 0.3 }}>
-            לאחר שליחת ההזמנה, בית העסק יצור איתכם קשר לצורך אישור ההזמנה והסדרת התשלום.
-          </Typography>
-          <Typography sx={{ fontSize: '0.8rem', mt: 0.3, fontWeight: 700, color: COLORS.white }}>
-            ההזמנה תיחשב מאושרת רק לאחר קבלת אישור מבית העסק.
-          </Typography>
+          <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', color: COLORS.white }}>{t("אין צורך בתשלום באתר")}</Typography>
+          <Typography sx={{ fontSize: '0.8rem', mt: 0.3 }}>{t("לאחר שליחת ההזמנה, בית העסק יצור איתכם קשר לצורך אישור ההזמנה והסדרת התשלום.")}</Typography>
+          <Typography sx={{ fontSize: '0.8rem', mt: 0.3, fontWeight: 700, color: COLORS.white }}>{t("ההזמנה תיחשב מאושרת רק לאחר קבלת אישור מבית העסק.")}</Typography>
         </Alert>
       </Stack>
 
       <Stack spacing={1} sx={{ p: 2.25, borderTop: '1px solid', borderColor: COLORS.surfaceBorder, bgcolor: COLORS.bgElevated }}>
         <Stack direction="row" justifyContent="space-between" alignItems="center">
-          <Typography sx={{ fontSize: '0.85rem', color: COLORS.textSecondary }}>מוצרים</Typography>
+          <Typography sx={{ fontSize: '0.85rem', color: COLORS.textSecondary }}>{t("מוצרים")}</Typography>
           <Typography sx={{ fontSize: '0.85rem', color: COLORS.textSecondary }}>₪{totalPrice}</Typography>
         </Stack>
 
         {fulfillment === 'delivery' && (
           <Stack direction="row" justifyContent="space-between" alignItems="center">
-            <Typography sx={{ fontSize: '0.85rem', color: COLORS.textSecondary }}>משלוח</Typography>
+            <Typography sx={{ fontSize: '0.85rem', color: COLORS.textSecondary }}>{t("משלוח")}</Typography>
             <Typography sx={{ fontSize: '0.85rem', color: COLORS.textSecondary }}>
-              {deliveryPending ? 'יתואם לפי מרחק' : `₪${deliveryFee}`}
+              {deliveryPending ? t('יתואם לפי מרחק') : `₪${deliveryFee}`}
             </Typography>
           </Stack>
         )}
 
         <Stack direction="row" justifyContent="space-between" alignItems="center">
-          <Typography sx={{ fontWeight: 700, color: COLORS.white }}>{deliveryPending ? 'סה״כ מוצרים' : 'סה״כ'}</Typography>
+          <Typography sx={{ fontWeight: 700, color: COLORS.white }}>{deliveryPending ? t('סה״כ מוצרים') : t('סה״כ')}</Typography>
           <Typography sx={{ fontWeight: 900, fontSize: '1.2rem', color: COLORS.red }}>₪{displayTotal}</Typography>
         </Stack>
         {deliveryPending && (
-          <Typography sx={{ fontSize: '0.74rem', color: COLORS.textMuted, textAlign: 'center' }}>
-            לא כולל דמי משלוח — יתואמו איתכם בהתאם למרחק
-          </Typography>
+          <Typography sx={{ fontSize: '0.74rem', color: COLORS.textMuted, textAlign: 'center' }}>{t("לא כולל דמי משלוח — יתואמו איתכם בהתאם למרחק")}</Typography>
         )}
 
-        <Typography sx={{ fontSize: '0.74rem', color: COLORS.textMuted, textAlign: 'center', lineHeight: 1.6 }}>
-          בהמשך ושליחת ההזמנה אני מאשר/ת שקראתי את{' '}
+        <Typography sx={{ fontSize: '0.74rem', color: COLORS.textMuted, textAlign: 'center', lineHeight: 1.6 }}>{t("בהמשך ושליחת ההזמנה אני מאשר/ת שקראתי את")}{' '}
           <Box
             component={RouterLink}
             to="/terms"
             target="_blank"
             rel="noopener noreferrer"
             sx={{ color: COLORS.red, fontWeight: 700 }}
-          >
-            תנאי השימוש
-          </Box>{' '}
-          ואת{' '}
+          >{t("תנאי השימוש")}</Box>{' '}{t("ואת")}{' '}
           <Box
             component={RouterLink}
             to="/privacy"
             target="_blank"
             rel="noopener noreferrer"
             sx={{ color: COLORS.red, fontWeight: 700 }}
-          >
-            מדיניות הפרטיות
-          </Box>
+          >{t("מדיניות הפרטיות")}</Box>
           .
         </Typography>
 
@@ -407,18 +394,15 @@ function CheckoutStep() {
           onClick={handleSubmit}
           disabled={isSubmitting || !storeOpen}
           sx={{ minHeight: 52, fontSize: '1rem', '& .MuiButton-startIcon': { ml: 0.8, mr: 0 } }}
-        >
-          שליחת ההזמנה ב-WhatsApp
-        </Button>
-        <Button disabled={isSubmitting} onClick={backToCart} sx={{ color: COLORS.textMuted }}>
-          חזרה לעגלה
-        </Button>
+        >{t("שליחת ההזמנה ב-WhatsApp")}</Button>
+        <Button disabled={isSubmitting} onClick={backToCart} sx={{ color: COLORS.textMuted }}>{t("חזרה לעגלה")}</Button>
       </Stack>
     </>
   );
 }
 
 function ConfirmationStep() {
+  const t = useTranslation();
   const { lastOrder, dismissConfirmation } = useCart();
   if (!lastOrder) return null;
 
@@ -429,48 +413,39 @@ function ConfirmationStep() {
   return (
     <Stack spacing={2} sx={{ px: 2.25, py: 3, overflowY: 'auto', flex: 1 }} alignItems="center" textAlign="center">
       <CheckCircleRoundedIcon sx={{ fontSize: '2.8rem', color: COLORS.red }} />
-      <Typography sx={{ fontWeight: 800, fontSize: '1.15rem', color: COLORS.white }}>הזמנה #{lastOrder.orderNumber}</Typography>
-      <Typography sx={{ color: COLORS.textSecondary }}>ההזמנה הוכנה לשליחה ב-WhatsApp</Typography>
+      <Typography sx={{ fontWeight: 800, fontSize: '1.15rem', color: COLORS.white }}>{t("הזמנה #")}{lastOrder.orderNumber}</Typography>
+      <Typography sx={{ color: COLORS.textSecondary }}>{t("ההזמנה הוכנה לשליחה ב-WhatsApp")}</Typography>
 
-      <Alert severity="warning" icon={false} sx={{ width: '100%', bgcolor: alpha(COLORS.red, 0.1), color: COLORS.white }}>
-        ודאו שלחצתם על &quot;שליחה&quot; ב-WhatsApp כדי להעביר את ההזמנה לבית העסק.
-      </Alert>
+      <Alert severity="warning" icon={false} sx={{ width: '100%', bgcolor: alpha(COLORS.red, 0.1), color: COLORS.white }}>{t("ודאו שלחצתם על \"שליחה\" ב-WhatsApp כדי להעביר את ההזמנה לבית העסק.")}</Alert>
 
-      <Typography sx={{ fontSize: '0.85rem', color: COLORS.textSecondary }}>
-        לאחר קבלת ההזמנה, בית העסק יצור איתכם קשר לצורך אישור והסדרת התשלום.
-        <br />
-        <Box component="span" sx={{ fontWeight: 700, color: COLORS.white }}>
-          ההזמנה תיחשב מאושרת רק לאחר קבלת אישור מבית העסק.
-        </Box>
+      <Typography sx={{ fontSize: '0.85rem', color: COLORS.textSecondary }}>{t("לאחר קבלת ההזמנה, בית העסק יצור איתכם קשר לצורך אישור והסדרת התשלום.")}<br />
+        <Box component="span" sx={{ fontWeight: 700, color: COLORS.white }}>{t("ההזמנה תיחשב מאושרת רק לאחר קבלת אישור מבית העסק.")}</Box>
       </Typography>
 
       <Stack spacing={1.5} sx={{ width: '100%', textAlign: 'start' }}>
         {lastOrder.items.map((line) => <Box key={line.lineId}>
-          <Typography sx={{ fontWeight: 700 }}>{line.quantity} × {line.name} · ₪{line.unitPrice * line.quantity}</Typography>
-          {line.options.map((option) => <Typography key={option} sx={{ fontSize: '0.8rem', color: COLORS.textSecondary }}>{option}</Typography>)}
-          {line.notes && <Typography sx={{ fontSize: '0.8rem', whiteSpace: 'pre-wrap' }}>בקשות מיוחדות למנה: {line.notes}</Typography>}
+          <Typography sx={{ fontWeight: 700 }}>{line.quantity} × {translateRollDetails(t, t(line.name))} · ₪{line.unitPrice * line.quantity}</Typography>
+          {line.options.map((option) => <Typography key={option} sx={{ fontSize: '0.8rem', color: COLORS.textSecondary }}>{translateCartOption(t, option)}</Typography>)}
+          {line.notes && <Typography sx={{ fontSize: '0.8rem', whiteSpace: 'pre-wrap' }}>{t("בקשות מיוחדות למנה:") + " "}{line.notes}</Typography>}
         </Box>)}
-        <Typography sx={{ fontWeight: 800 }}>סה״כ{isDeliveryFeePending(lastOrder.customer.fulfillment, lastOrder.customer.deliveryZone) ? ' מוצרים (ללא דמי משלוח)' : ''}: ₪{lastOrder.total}</Typography>
+        <Typography sx={{ fontWeight: 800 }}>{t("סה״כ")}{isDeliveryFeePending(lastOrder.customer.fulfillment, lastOrder.customer.deliveryZone) ? t(' מוצרים (ללא דמי משלוח)') : ''}: ₪{lastOrder.total}</Typography>
       </Stack>
       <Stack spacing={1} sx={{ width: '100%', pt: 1 }}>
-        <Button variant="contained" color="primary" fullWidth size="large" startIcon={<WhatsAppIcon />} onClick={reopenWhatsApp} sx={{ minHeight: 52 }}>
-          פתח שוב את WhatsApp
-        </Button>
-        <Button onClick={dismissConfirmation} sx={{ color: COLORS.textMuted }}>
-          סגירה
-        </Button>
+        <Button variant="contained" color="primary" fullWidth size="large" startIcon={<WhatsAppIcon />} onClick={reopenWhatsApp} sx={{ minHeight: 52 }}>{t("פתח שוב את WhatsApp")}</Button>
+        <Button onClick={dismissConfirmation} sx={{ color: COLORS.textMuted }}>{t("סגירה")}</Button>
       </Stack>
     </Stack>
   );
 }
 
 export function CartDrawer() {
+  const t = useTranslation();
   const { isCartOpen, closeCart, checkoutStep, totalItems, isSubmitting } = useCart();
 
   const titles: Record<typeof checkoutStep, string> = {
-    cart: 'ההזמנה שלי',
-    checkout: 'פרטי הזמנה',
-    confirmation: 'ההזמנה נשלחה',
+    cart: t('ההזמנה שלי'),
+    checkout: t('פרטי הזמנה'),
+    confirmation: t('ההזמנה נשלחה'),
   };
 
   return (
@@ -494,10 +469,10 @@ export function CartDrawer() {
           <Typography sx={{ fontWeight: 800, fontSize: '1.05rem' }}>
             {titles[checkoutStep]}
             {checkoutStep === 'cart' && totalItems > 0 && (
-              <Box component="span" sx={{ color: COLORS.textMuted, fontWeight: 600, fontSize: '0.85rem' }}> · {totalItems} פריטים</Box>
+              <Box component="span" sx={{ color: COLORS.textMuted, fontWeight: 600, fontSize: '0.85rem' }}> · {totalItems}{" " + t("פריטים")}</Box>
             )}
           </Typography>
-          <IconButton disabled={isSubmitting} onClick={closeCart} aria-label="סגירת עגלה" sx={{ color: COLORS.white }}>
+          <IconButton disabled={isSubmitting} onClick={closeCart} aria-label={t("סגירת עגלה")} sx={{ color: COLORS.white }}>
             <CloseRoundedIcon />
           </IconButton>
         </Stack>

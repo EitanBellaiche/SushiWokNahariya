@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n/LocaleContext';
 import { Box } from '@mui/material';
 import { navCategories } from '../data/menu';
 import { COLORS } from '../theme';
@@ -8,10 +9,11 @@ type MenuNavProps = {
 };
 
 export function MenuNav({ activeId }: MenuNavProps) {
+  const t = useTranslation();
   return (
     <Box
       component="nav"
-      aria-label="ניווט בין קטגוריות התפריט"
+      aria-label={t("ניווט בין קטגוריות התפריט")}
       sx={{
         position: 'sticky',
         top: headerControlsHeight,
@@ -57,7 +59,7 @@ export function MenuNav({ activeId }: MenuNavProps) {
                 '&:hover': { borderColor: COLORS.red, color: COLORS.white },
               }}
             >
-              {cat.label}
+              {t(cat.label)}
             </Box>
           );
         })}

@@ -1,9 +1,11 @@
+import { useTranslation } from '../i18n/LocaleContext';
 import { Box, Typography, alpha } from '@mui/material';
-import { DELIVERY_TIME_ESTIMATE } from '../cart/delivery';
+import { DELIVERY_SETTINGS, DELIVERY_TIME_ESTIMATE } from '../cart/delivery';
 import { COLORS } from '../theme';
 
 /** Shared "estimated delivery time" note — shown on the menu and in the cart, so the customer knows what to expect before ordering. */
 export function DeliveryTimeNote() {
+  const t = useTranslation();
   return (
     <Box
       sx={{
@@ -15,9 +17,9 @@ export function DeliveryTimeNote() {
         py: 1,
       }}
     >
-      <Typography sx={{ fontWeight: 800, fontSize: '0.88rem', color: COLORS.white }}>{DELIVERY_TIME_ESTIMATE.headline}</Typography>
+      <Typography sx={{ fontWeight: 800, fontSize: '0.88rem', color: COLORS.white }}>{t('זמן משלוח משוער: {0} דקות', DELIVERY_SETTINGS.estimate)}</Typography>
       <Typography sx={{ fontSize: '0.76rem', color: COLORS.textSecondary, mt: 0.25, lineHeight: 1.5 }}>
-        {DELIVERY_TIME_ESTIMATE.detail}
+        {t(DELIVERY_TIME_ESTIMATE.detail)}
       </Typography>
     </Box>
   );

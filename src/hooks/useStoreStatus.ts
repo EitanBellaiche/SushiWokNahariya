@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n/LocaleContext';
 import React from 'react';
 import { getStoreStatus } from '../data/hours';
 import type { StoreStatus } from '../data/hours';
@@ -12,10 +13,11 @@ const REFRESH_MS = 2 * 60_000;
  * it immediately either way).
  */
 export function useStoreStatus(): StoreStatus {
-  const [status, setStatus] = React.useState<StoreStatus>(() => getStoreStatus());
+  const t = useTranslation();
+  const [status, setStatus] = React.useState<StoreStatus>(() => getStoreStatus(undefined, t));
 
   React.useEffect(() => {
-    const tick = () => setStatus(getStoreStatus());
+    const tick = () => setStatus(getStoreStatus(undefined, t));
     const refresh = async () => {
       try {
         const response = await fetch('/api/state', { signal: AbortSignal.timeout(5000) });
@@ -30,7 +32,7 @@ export function useStoreStatus(): StoreStatus {
     const refreshTimer = setInterval(refresh, REFRESH_MS);
     document.addEventListener('visibilitychange', onVisible);
     return () => { clearInterval(statusTimer); clearInterval(refreshTimer); document.removeEventListener('visibilitychange', onVisible); };
-  }, []);
+  }, [t]);
 
   return status;
 }

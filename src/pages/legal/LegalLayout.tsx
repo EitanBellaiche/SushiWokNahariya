@@ -1,21 +1,23 @@
+import { useLocale, useTranslation } from '../../i18n/LocaleContext';
 import React from 'react';
 import { Box, Container, Stack, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import { BUSINESS } from '../../data/business';
 import { COLORS } from '../../theme';
-import { useDocumentTitle } from '../../hooks/useDocumentTitle';
+import { getLegalSeo, type LegalPath } from '../../i18n/seo';
 
 type LegalLayoutProps = {
-  title: string;
-  description: string;
+  path: LegalPath;
   showLastUpdated?: boolean;
   children: React.ReactNode;
 };
 
 /** Shared shell for all legal pages: consistent header spacing, readable width, RTL, and the site's black/red look. */
-export function LegalLayout({ title, description, showLastUpdated = true, children }: LegalLayoutProps) {
-  useDocumentTitle(`${title} | ${BUSINESS.name}`, description);
+export function LegalLayout({ path, showLastUpdated = true, children }: LegalLayoutProps) {
+  const t = useTranslation();
+  const locale = useLocale();
+  const { title } = getLegalSeo(locale, path);
 
   return (
     <Box component="main" sx={{ bgcolor: COLORS.bg, minHeight: '60vh', py: { xs: 4, md: 6 } }}>
@@ -35,17 +37,14 @@ export function LegalLayout({ title, description, showLastUpdated = true, childr
               '&:hover': { color: COLORS.white },
             }}
           >
-            <ArrowForwardRoundedIcon fontSize="small" />
-            חזרה לדף הבית
-          </Box>
+            <ArrowForwardRoundedIcon fontSize="small" sx={{ transform: locale === 'he' ? undefined : 'scaleX(-1)' }} />{t("חזרה לדף הבית")}</Box>
 
           <Typography component="h1" sx={{ fontSize: { xs: '1.6rem', md: '2rem' }, fontWeight: 800, color: COLORS.white }}>
             {title}
           </Typography>
 
           {showLastUpdated && (
-            <Typography sx={{ color: COLORS.textMuted, fontSize: '0.82rem' }}>
-              עודכן לאחרונה: {BUSINESS.lastLegalUpdate}
+            <Typography sx={{ color: COLORS.textMuted, fontSize: '0.82rem' }}>{t("עודכן לאחרונה:") + " "}{BUSINESS.lastLegalUpdate}
             </Typography>
           )}
 

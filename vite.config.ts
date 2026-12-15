@@ -1,7 +1,11 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
+  ...(isSsrBuild ? {
+    build: { rollupOptions: { input: { node: 'server/node.ts', prerender: 'src/prerender.tsx' } } },
+    ssr: { noExternal: [/^@mui\//] },
+  } : { build: { manifest: true } }),
   plugins: [react(), {
     name: 'order-api',
     configureServer(server) {
@@ -32,4 +36,4 @@ export default defineConfig({
   server: {
     port: 4173,
   },
-});
+}));

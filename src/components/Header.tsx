@@ -1,3 +1,5 @@
+import { useLocale, useTranslation } from '../i18n/LocaleContext';
+import { localizedPath } from '../i18n/locale';
 import React from 'react';
 import { Badge, Box, Button, Drawer, IconButton, Stack, Typography, alpha } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
@@ -33,6 +35,8 @@ const actionSx = {
 } as const;
 
 export function Header({ overlay }: { overlay: boolean }) {
+  const t = useTranslation();
+  const locale = useLocale();
   const [drawerOpen, setDrawerOpen] = React.useState(false);
   const [scrolled, setScrolled] = React.useState(false);
   const { totalItems, openCart, storeOpen } = useCart();
@@ -60,7 +64,7 @@ export function Header({ overlay }: { overlay: boolean }) {
         }}
       >
         <Stack
-          direction="row-reverse"
+          direction={locale === 'he' ? 'row-reverse' : 'row'}
           alignItems="center"
           justifyContent="space-between"
           sx={{
@@ -72,7 +76,7 @@ export function Header({ overlay }: { overlay: boolean }) {
         >
           <IconButton
             onClick={() => setDrawerOpen(true)}
-            aria-label="פתיחת תפריט ניווט"
+            aria-label={t("פתיחת תפריט ניווט")}
             aria-expanded={drawerOpen}
             sx={actionSx}
           >
@@ -80,15 +84,13 @@ export function Header({ overlay }: { overlay: boolean }) {
           </IconButton>
 
           {!overlay && (
-            <Button component={RouterLink} to="/" sx={{ pointerEvents: 'auto', color: COLORS.white, bgcolor: COLORS.bg }}>
-              לדף הבית
-            </Button>
+            <Button component={RouterLink} to="/" sx={{ display: { xs: 'none', sm: 'inline-flex' }, pointerEvents: 'auto', color: COLORS.white, bgcolor: COLORS.bg }}>{t("לדף הבית")}</Button>
           )}
 
           <Stack direction="row" spacing={1} useFlexGap>
             <IconButton
               onClick={openCart}
-              aria-label="פתיחת ההזמנה שלי"
+              aria-label={t("פתיחת ההזמנה שלי")}
               sx={actionSx}
             >
               <Badge badgeContent={totalItems} color="primary" sx={{ '& .MuiBadge-badge': { fontWeight: 700 } }}>
@@ -99,7 +101,7 @@ export function Header({ overlay }: { overlay: boolean }) {
             <IconButton
               component="a"
               href={`tel:${BUSINESS.phone}`}
-              aria-label={`התקשרות אל ${BUSINESS.phoneDisplay}`}
+              aria-label={t("התקשרות אל {0}", BUSINESS.phoneDisplay)}
               sx={actionSx}
             >
               <PhoneEnabledIcon fontSize="small" />
@@ -116,21 +118,21 @@ export function Header({ overlay }: { overlay: boolean }) {
       >
         <Stack sx={{ p: 2.5, height: '100%' }} spacing={2.5}>
           <Stack direction="row" justifyContent="space-between" alignItems="center">
-            <Typography sx={{ fontWeight: 800 }}>תפריט</Typography>
-            <IconButton onClick={() => setDrawerOpen(false)} aria-label="סגירת תפריט" sx={{ color: COLORS.white }}>
+            <Typography sx={{ fontWeight: 800 }}>{t("תפריט")}</Typography>
+            <IconButton onClick={() => setDrawerOpen(false)} aria-label={t("סגירת תפריט")} sx={{ color: COLORS.white }}>
               <CloseRoundedIcon />
             </IconButton>
           </Stack>
 
-          <Stack component="nav" aria-label="ניווט נייד" spacing={0.25} sx={{ overflowY: 'auto', flex: 1 }}>
+          <Stack component="nav" aria-label={t("ניווט נייד")} spacing={0.25} sx={{ overflowY: 'auto', flex: 1 }}>
             {drawerLinks.map((link) => (
               <Button
                 key={link.href}
-                href={link.href}
+                href={localizedPath(locale, link.href)}
                 onClick={() => setDrawerOpen(false)}
                 sx={{ color: COLORS.white, justifyContent: 'flex-start', fontSize: '0.98rem', py: 0.9 }}
               >
-                {link.label}
+                {t(link.label)}
               </Button>
             ))}
           </Stack>
@@ -147,7 +149,7 @@ export function Header({ overlay }: { overlay: boolean }) {
               fullWidth
               sx={{ py: 1.2, '& .MuiButton-startIcon': { ml: 0.8, mr: 0 } }}
             >
-              {storeOpen ? 'הזמן עכשיו' : 'המקום סגור כרגע'}
+              {storeOpen ? t('הזמן עכשיו') : t('המקום סגור כרגע')}
             </Button>
             <Button
               variant="outlined"

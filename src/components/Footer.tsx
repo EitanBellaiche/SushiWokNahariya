@@ -1,3 +1,5 @@
+import { useLocale, useTranslation } from '../i18n/LocaleContext';
+import { localizedPath } from '../i18n/locale';
 import { Box, Container, Divider, Stack, Typography, alpha } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import PhoneEnabledIcon from '@mui/icons-material/PhoneEnabled';
@@ -10,9 +12,9 @@ import { navCategories } from '../data/menu';
 import { COLORS } from '../theme';
 
 // Built at render time: phone and hours can be changed from the admin page.
-const infoItems = () => [
+const infoItems = (t: ReturnType<typeof useTranslation>) => [
   { icon: PhoneEnabledIcon, label: BUSINESS.phoneDisplay, href: `tel:${BUSINESS.phone}` },
-  { icon: AccessTimeFilledIcon, label: formatWeeklyHours() },
+  { icon: AccessTimeFilledIcon, label: formatWeeklyHours(undefined, t) },
 ];
 
 // Real routes, navigated via react-router's Link (client-side transition).
@@ -24,13 +26,16 @@ const legalRouteLinks = [
 ];
 
 export function Footer() {
+  const t = useTranslation();
+  const locale = useLocale();
   return (
     <Box component="footer" id="contact" sx={{ scrollMarginTop: { xs: '112px', md: '138px' }, borderTop: '1px solid', borderColor: COLORS.surfaceBorder, py: { xs: 3.5, md: 4.5 }, mt: 1 }}>
       <Container maxWidth="lg" disableGutters sx={{ px: { xs: 2.5, md: 3 } }}>
         <Stack spacing={3}>
           <Stack spacing={0.5} alignItems="center" textAlign="center">
             <Typography sx={{ fontWeight: 800, color: COLORS.white, fontSize: '1.05rem' }}>{BUSINESS.name}</Typography>
-            <Typography sx={{ color: COLORS.textSecondary, fontSize: '0.85rem' }}>{BUSINESS.kosher}</Typography>
+            <Typography sx={{ color: COLORS.textSecondary, fontSize: '0.85rem' }}>{t(BUSINESS.kosher)}</Typography>
+            {locale !== 'he' && <Typography sx={{ color: COLORS.textSecondary, fontSize: '0.85rem' }}>{t(BUSINESS.address)}</Typography>}
           </Stack>
 
           <Box
@@ -45,7 +50,7 @@ export function Footer() {
               p: { xs: 2.25, md: 2.75 },
             }}
           >
-            {infoItems().map((item) => {
+            {infoItems(t).map((item) => {
               const Icon = item.icon;
               const content = (
                 <Stack alignItems="center" spacing={0.75} textAlign="center">
@@ -80,7 +85,7 @@ export function Footer() {
               sx={{ flex: 1, py: 1.1, borderRadius: 2.5, border: '1px solid', borderColor: COLORS.surfaceBorder, bgcolor: alpha(COLORS.white, 0.03) }}
             >
               <LocalShippingOutlinedIcon sx={{ color: COLORS.red, fontSize: '1.1rem' }} />
-              <Typography sx={{ fontSize: '0.85rem', color: COLORS.white, fontWeight: 600 }}>משלוחים</Typography>
+              <Typography sx={{ fontSize: '0.85rem', color: COLORS.white, fontWeight: 600 }}>{t("משלוחים")}</Typography>
             </Stack>
             <Stack
               direction="row"
@@ -91,7 +96,7 @@ export function Footer() {
               sx={{ flex: 1, py: 1.1, borderRadius: 2.5, border: '1px solid', borderColor: COLORS.surfaceBorder, bgcolor: alpha(COLORS.white, 0.03) }}
             >
               <StorefrontOutlinedIcon sx={{ color: COLORS.red, fontSize: '1.1rem' }} />
-              <Typography sx={{ fontSize: '0.85rem', color: COLORS.white, fontWeight: 600 }}>איסוף עצמי</Typography>
+              <Typography sx={{ fontSize: '0.85rem', color: COLORS.white, fontWeight: 600 }}>{t("איסוף עצמי")}</Typography>
             </Stack>
           </Stack>
 
@@ -100,10 +105,10 @@ export function Footer() {
               <Box
                 key={cat.id}
                 component="a"
-                href={`/#${cat.id}`}
+                href={localizedPath(locale, `/#${cat.id}`)}
                 sx={{ color: COLORS.textMuted, fontSize: '0.78rem', textDecoration: 'none', '&:hover': { color: COLORS.textSecondary } }}
               >
-                {cat.label}
+                {t(cat.label)}
               </Box>
             ))}
           </Stack>
@@ -112,7 +117,7 @@ export function Footer() {
 
           <Stack
             component="nav"
-            aria-label="מידע משפטי"
+            aria-label={t("מידע משפטי")}
             direction="row"
             flexWrap="wrap"
             useFlexGap
@@ -126,21 +131,18 @@ export function Footer() {
                 to={link.to}
                 sx={{ color: COLORS.textMuted, fontSize: '0.76rem', textDecoration: 'none', '&:hover': { color: COLORS.red } }}
               >
-                {link.label}
+                {t(link.label)}
               </Box>
             ))}
             <Box
               component="a"
-              href="/#contact"
+              href={localizedPath(locale, "/#contact")}
               sx={{ color: COLORS.textMuted, fontSize: '0.76rem', textDecoration: 'none', '&:hover': { color: COLORS.red } }}
-            >
-              צור קשר
-            </Box>
+            >{t("צור קשר")}</Box>
           </Stack>
 
           <Typography sx={{ color: COLORS.textMuted, fontSize: '0.78rem', textAlign: 'center' }}>
-            © {new Date().getFullYear()} {BUSINESS.name}. כל הזכויות שמורות.
-          </Typography>
+            © {new Date().getFullYear()} {BUSINESS.name}{t(". כל הזכויות שמורות.")}</Typography>
         </Stack>
       </Container>
     </Box>

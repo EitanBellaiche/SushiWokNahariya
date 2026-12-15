@@ -1,8 +1,10 @@
+import { LocaleContext, useLocale, useTranslation } from './i18n/LocaleContext';
 import React from 'react';
 import { Box, CssBaseline, ThemeProvider } from '@mui/material';
-import { BrowserRouter, Route, Routes, useMatch } from 'react-router-dom';
-import { theme, COLORS } from './theme';
+import { BrowserRouter, Route, Routes, useLocation, useMatch } from 'react-router-dom';
+import { theme, ltrTheme, COLORS } from './theme';
 import { Header } from './components/Header';
+import { LanguageLinks } from './components/LanguageLinks';
 import { Footer } from './components/Footer';
 import { MobileOrderBar } from './components/MobileOrderBar';
 import { CartDrawer } from './components/CartDrawer';
@@ -17,6 +19,8 @@ import { CancellationsPage } from './pages/legal/CancellationsPage';
 import { AccessibilityPage } from './pages/legal/AccessibilityPage';
 import { useScrollToTopOnNavigate } from './hooks/useScrollToTopOnNavigate';
 import { SiteNotice } from './components/SiteNotice';
+import { direction, getLocale, localeBase, type Locale } from './i18n/locale';
+import { publicPaths, renderSeo } from './i18n/seo';
 
 // Loaded only when /admin is opened, so customers never download it.
 const AdminPage = React.lazy(() => import('./admin/AdminPage'));
@@ -27,7 +31,24 @@ function skipToMainContent(event: React.MouseEvent) {
   document.getElementById('main-content')?.focus();
 }
 
-function AppShell() {
+function PageMetadata() {
+  const locale = useLocale();
+  const { pathname } = useLocation();
+  React.useEffect(() => {
+    const path = pathname.replace(/\/$/, '') || '/';
+    if (!publicPaths.includes(path)) return;
+    document.documentElement.lang = locale;
+    document.documentElement.dir = direction(locale);
+    const fragment = document.createElement('template');
+    fragment.innerHTML = renderSeo(locale, path);
+    document.head.querySelectorAll('[data-site-seo]').forEach((node) => node.remove());
+    document.head.append(fragment.content);
+  }, [locale, pathname]);
+  return null;
+}
+
+function AppShell({ live }: { live: boolean }) {
+  const t = useTranslation();
   const isHomePage = Boolean(useMatch('/'));
   useScrollToTopOnNavigate();
 
@@ -51,16 +72,16 @@ function AppShell() {
           transform: 'translate(-50%, -200%)',
           '&:focus': { transform: 'translate(-50%, 0)' },
         }}
-      >
-        דילוג לתוכן הראשי
-      </Box>
+      >{t("דילוג לתוכן הראשי")}</Box>
 
-      <SiteNotice />
+      {live && <PageMetadata />}
+      <LanguageLinks />
+      {live && <SiteNotice />}
       <Header overlay={isHomePage} />
 
       <Box id="main-content" tabIndex={-1} sx={{ '&:focus, &:focus-visible': { outline: 'none' } }}>
       <Routes>
-        <Route path="/" element={<HomePage />} />
+        <Route path="/" element={<HomePage live={live} />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/cancellations" element={<CancellationsPage />} />
@@ -69,31 +90,38 @@ function AppShell() {
       </Box>
 
       <Footer />
-      <MobileOrderBar />
-      <CartDrawer />
-      <AccessibilityMenu />
+      {live && <MobileOrderBar />}
+      {live && <CartDrawer />}
+      {live && <AccessibilityMenu />}
     </Box>
   );
 }
 
-function App() {
+export function Site({ locale, live = true }: { locale: Locale; live?: boolean }) {
   return (
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
-      <AccessibilityProvider>
-        <CartProvider>
-          <DishDetailsProvider>
-            <BrowserRouter>
+    <LocaleContext.Provider value={locale}>
+      <ThemeProvider theme={locale === 'he' ? theme : ltrTheme}>
+        <CssBaseline />
+        <AccessibilityProvider>
+          <CartProvider>
+            <DishDetailsProvider>
               <Routes>
-                <Route path="/admin" element={<React.Suspense fallback={null}><AdminPage /></React.Suspense>} />
-                <Route path="*" element={<AppShell />} />
+                {locale === 'he' && <Route path="/admin" element={<React.Suspense fallback={null}><AdminPage /></React.Suspense>} />}
+                <Route path="*" element={<AppShell live={live} />} />
               </Routes>
-            </BrowserRouter>
-          </DishDetailsProvider>
-        </CartProvider>
-      </AccessibilityProvider>
-    </ThemeProvider>
+            </DishDetailsProvider>
+          </CartProvider>
+        </AccessibilityProvider>
+      </ThemeProvider>
+    </LocaleContext.Provider>
   );
 }
 
-export default App;
+export default function App() {
+  const locale = getLocale(window.location.pathname);
+  return (
+    <BrowserRouter basename={localeBase(locale) || '/'}>
+      <Site locale={locale} />
+    </BrowserRouter>
+  );
+}

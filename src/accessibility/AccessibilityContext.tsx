@@ -1,5 +1,7 @@
 import React from 'react';
 
+const useBrowserLayoutEffect = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
+
 const STORAGE_KEY = 'a11y-preferences';
 
 /** Root font-size steps. Almost all site typography is in rem, so this scales the text without zooming the layout. */
@@ -53,7 +55,7 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
   const [prefs, setPrefs] = React.useState(readStoredPrefs);
 
   // Layout effect so a returning visitor's settings are applied before first paint.
-  React.useLayoutEffect(() => {
+  useBrowserLayoutEffect(() => {
     const root = document.documentElement;
     root.style.fontSize = prefs.textLevel === 0 ? '' : `${TEXT_SCALE_PERCENT[prefs.textLevel]}%`;
     root.classList.toggle('a11y-high-contrast', prefs.highContrast);

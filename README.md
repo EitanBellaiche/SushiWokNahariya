@@ -118,3 +118,16 @@ actions, keyboard focus, scroll restoration, closed hours and cart editing/reloa
 - [src/dishes/types.ts](src/dishes/types.ts)
 - [src/hooks/useDialogReturnFocus.ts](src/hooks/useDialogReturnFocus.ts)
 - [vite.config.ts](vite.config.ts)
+
+## Languages and search
+
+The public site is available at `/` (Hebrew), `/en/` (English), and `/ru/` (Russian).
+The build generates the translated public pages and `dist/sitemap.xml`. Canonical
+URLs, language alternates and social previews come from `src/i18n/seo.ts`. The
+restaurant's domain is set in `src/data/business.ts`.
+
+Menu translations use the Hebrew source text as a lookup key in `src/i18n/en.json`
+and `src/i18n/ru.json`. Add entries for new menu text or custom notices if they need
+translation. Unmatched admin text appears as entered. The interactive menu still
+loads admin prices, availability and hours when opened, and WhatsApp order details
+use the restaurant's Hebrew menu values.

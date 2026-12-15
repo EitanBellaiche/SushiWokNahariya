@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n/LocaleContext';
 import { Box, Typography, alpha, type SxProps, type Theme } from '@mui/material';
 import RestaurantRoundedIcon from '@mui/icons-material/RestaurantRounded';
 import { COLORS } from '../theme';
@@ -74,18 +75,16 @@ export function MenuImage({ src, alt, size = 72, aspectRatio, rounded = 2.5, eag
 
 /** The single photo notice, shown once at the bottom of the menu (not on individual dish photos). */
 export function ImageDisclaimer({ sx }: { sx?: SxProps<Theme> }) {
+  const t = useTranslation();
   return (
-    <Typography sx={{ fontSize: '0.75rem', color: COLORS.textSecondary, ...(sx as object) }}>
-      התמונות להמחשה בלבד
-    </Typography>
+    <Typography sx={{ fontSize: '0.75rem', color: COLORS.textSecondary, ...(sx as object) }}>{t("התמונות להמחשה בלבד")}</Typography>
   );
 }
 
 /** Small "photo coming soon" caption for contexts with room to spare (large cards). */
 export function ImagePendingCaption() {
+  const t = useTranslation();
   return (
-    <Typography sx={{ fontSize: '0.68rem', color: COLORS.textMuted, textAlign: 'center' }}>
-      תמונה תתווסף בהמשך
-    </Typography>
+    <Typography sx={{ fontSize: '0.68rem', color: COLORS.textMuted, textAlign: 'center' }}>{t("תמונה תתווסף בהמשך")}</Typography>
   );
 }

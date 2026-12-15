@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build && vite build --ssr server/node.ts --outDir dist-server",
+    "build": "tsc && vite build && vite build --ssr --outDir dist-server && node scripts/prerender.mjs",
     "preview": "npm run start",
     "test": "vitest run",
     "start": "node server/index.mjs",

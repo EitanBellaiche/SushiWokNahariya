@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n/LocaleContext';
 import React from 'react';
 import { Box, Button, Container, Stack, Typography, alpha } from '@mui/material';
 import { sushiBox } from '../data/menu';
@@ -9,6 +10,7 @@ import { SectionHeading } from './MenuSection';
 import { SushiBoxPickerDialog } from './SushiBoxPickerDialog';
 
 export function SushiBoxSection() {
+  const t = useTranslation();
   const [dialogOpen, setDialogOpen] = React.useState(false);
 
   return (
@@ -31,10 +33,10 @@ export function SushiBoxSection() {
             }}
           >
             <Stack spacing={1} alignItems="center">
-              <MenuImage src={sushiBox.image} alt={`${sushiBox.title} – ${BUSINESS.nameHe}`} size={96} rounded={2} />
-              <Typography sx={{ fontSize: '0.85rem', fontWeight: 700, color: COLORS.textSecondary }}>{sushiBox.subtitleEn}</Typography>
-              <Typography sx={{ fontSize: '0.95rem', fontWeight: 700, color: COLORS.red, pt: 0.5 }}>{sushiBox.unitsLabel}</Typography>
-              <Typography sx={{ color: COLORS.textSecondary, fontSize: '0.85rem', lineHeight: 1.5 }}>{sushiBox.description}</Typography>
+              <MenuImage src={sushiBox.image} alt={`${t(sushiBox.title)} – ${t(BUSINESS.nameHe)}`} size={96} rounded={2} />
+              <Typography sx={{ fontSize: '0.85rem', fontWeight: 700, color: COLORS.textSecondary }}>{t(sushiBox.subtitleEn)}</Typography>
+              <Typography sx={{ fontSize: '0.95rem', fontWeight: 700, color: COLORS.red, pt: 0.5 }}>{t(sushiBox.unitsLabel)}</Typography>
+              <Typography sx={{ color: COLORS.textSecondary, fontSize: '0.85rem', lineHeight: 1.5 }}>{t(sushiBox.description)}</Typography>
 
               <Typography
                 sx={{
@@ -57,13 +59,9 @@ export function SushiBoxSection() {
                   color="primary"
                   onClick={() => setDialogOpen(true)}
                   sx={{ minHeight: 44, px: 2.5, fontSize: '0.9rem', fontWeight: 700 }}
-                >
-                  בחרו {sushiBox.requiredRollCount} רולים והוסיפו להזמנה
-                </Button>
+                >{t('בחרו {0} רולים והוסיפו להזמנה', sushiBox.requiredRollCount)}</Button>
               </Box>
-              <Typography sx={{ fontSize: '0.72rem', color: COLORS.textMuted }}>
-                בחרו {sushiBox.requiredRollCount} רולים מתוך רולי הספיישלים
-              </Typography>
+              <Typography sx={{ fontSize: '0.72rem', color: COLORS.textMuted }}>{t('בחרו {0} רולים מתוך רולי הספיישלים', sushiBox.requiredRollCount)}</Typography>
             </Stack>
           </Box>
         </Reveal>

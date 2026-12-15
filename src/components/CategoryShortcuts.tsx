@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n/LocaleContext';
 import { Box, Container, Typography, alpha } from '@mui/material';
 import {
   IMAGES,
@@ -49,8 +50,9 @@ const shortcuts: Shortcut[] = navCategories
   }));
 
 export function CategoryShortcuts() {
+  const t = useTranslation();
   return (
-    <Box component="nav" aria-label="קיצורי דרך לקטגוריות" sx={{ py: { xs: 1.5, md: 2 } }}>
+    <Box component="nav" aria-label={t("קיצורי דרך לקטגוריות")} sx={{ py: { xs: 1.5, md: 2 } }}>
       <Container maxWidth="lg" disableGutters>
         <Box
           sx={{
@@ -111,11 +113,11 @@ export function CategoryShortcuts() {
                     flexShrink: 0,
                   }}
                 >
-                  {item.label.charAt(0)}
+                  {t(item.label).charAt(0)}
                 </Box>
               )}
               <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: COLORS.white, textAlign: 'center', lineHeight: 1.2 }}>
-                {item.label}
+                {t(item.label)}
               </Typography>
             </Box>
           ))}

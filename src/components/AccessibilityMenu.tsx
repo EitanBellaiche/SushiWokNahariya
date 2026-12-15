@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n/LocaleContext';
 import React from 'react';
 import { Box, Button, Checkbox, Dialog, DialogContent, DialogTitle, FormControlLabel, FormGroup, IconButton, Stack, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
@@ -18,6 +19,7 @@ const TOGGLES: { key: ToggleKey; label: string }[] = [
 ];
 
 export function AccessibilityMenu() {
+  const t = useTranslation();
   const [open, setOpen] = React.useState(false);
   const { prefs, update, reset } = useAccessibility();
   const close = () => setOpen(false);
@@ -26,7 +28,7 @@ export function AccessibilityMenu() {
     <>
       <IconButton
         onClick={() => setOpen(true)}
-        aria-label="פתיחת תפריט נגישות"
+        aria-label={t("פתיחת תפריט נגישות")}
         aria-haspopup="dialog"
         sx={{
           position: 'fixed',
@@ -55,10 +57,8 @@ export function AccessibilityMenu() {
         PaperProps={{ sx: { bgcolor: COLORS.bgElevated, color: COLORS.white, backgroundImage: 'none' } }}
       >
         <DialogTitle component="div" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
-          <Typography id="a11y-menu-title" component="h2" sx={{ fontWeight: 800, fontSize: '1.15rem' }}>
-            תפריט נגישות
-          </Typography>
-          <IconButton autoFocus onClick={close} aria-label="סגירת תפריט נגישות" sx={{ color: COLORS.white, width: 44, height: 44 }}>
+          <Typography id="a11y-menu-title" component="h2" sx={{ fontWeight: 800, fontSize: '1.15rem' }}>{t("תפריט נגישות")}</Typography>
+          <IconButton autoFocus onClick={close} aria-label={t("סגירת תפריט נגישות")} sx={{ color: COLORS.white, width: 44, height: 44 }}>
             <CloseRoundedIcon />
           </IconButton>
         </DialogTitle>
@@ -66,10 +66,10 @@ export function AccessibilityMenu() {
         <DialogContent>
           <Stack spacing={2}>
             <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
-              <Typography id="a11y-text-size" sx={{ fontWeight: 600 }}>גודל טקסט</Typography>
+              <Typography id="a11y-text-size" sx={{ fontWeight: 600 }}>{t("גודל טקסט")}</Typography>
               <Stack direction="row" alignItems="center" role="group" aria-labelledby="a11y-text-size">
                 <IconButton
-                  aria-label="הקטנת טקסט"
+                  aria-label={t("הקטנת טקסט")}
                   disabled={prefs.textLevel === 0}
                   onClick={() => update({ textLevel: prefs.textLevel - 1 })}
                   sx={{ width: 44, height: 44, color: COLORS.white }}
@@ -80,7 +80,7 @@ export function AccessibilityMenu() {
                   {TEXT_SCALE_PERCENT[prefs.textLevel]}%
                 </Typography>
                 <IconButton
-                  aria-label="הגדלת טקסט"
+                  aria-label={t("הגדלת טקסט")}
                   disabled={prefs.textLevel === TEXT_SCALE_PERCENT.length - 1}
                   onClick={() => update({ textLevel: prefs.textLevel + 1 })}
                   sx={{ width: 44, height: 44, color: COLORS.white }}
@@ -94,20 +94,16 @@ export function AccessibilityMenu() {
               {TOGGLES.map((toggle) => (
                 <FormControlLabel
                   key={toggle.key}
-                  label={toggle.label}
+                  label={t(toggle.label)}
                   sx={{ mx: 0, justifyContent: 'space-between', flexDirection: 'row-reverse' }}
                   control={<Checkbox checked={prefs[toggle.key]} onChange={(_, checked) => update({ [toggle.key]: checked })} sx={{ color: COLORS.white, '&.Mui-checked': { color: COLORS.white } }} />}
                 />
               ))}
             </FormGroup>
 
-            <Button variant="outlined" onClick={reset} sx={{ color: COLORS.white, borderColor: COLORS.textSecondary }}>
-              איפוס הגדרות
-            </Button>
+            <Button variant="outlined" onClick={reset} sx={{ color: COLORS.white, borderColor: COLORS.textSecondary }}>{t("איפוס הגדרות")}</Button>
 
-            <Box component={RouterLink} to="/accessibility" onClick={close} sx={{ color: COLORS.white, textAlign: 'center', fontSize: '0.9rem' }}>
-              להצהרת הנגישות
-            </Box>
+            <Box component={RouterLink} to="/accessibility" onClick={close} sx={{ color: COLORS.white, textAlign: 'center', fontSize: '0.9rem' }}>{t("להצהרת הנגישות")}</Box>
           </Stack>
         </DialogContent>
       </Dialog>

@@ -1,8 +1,9 @@
 import { buildYourOwn, combos, IMAGES, partyTrays, simpleCategories, sushiBox } from '../data/menu';
 import type { MenuItem } from '../data/menu';
+import { interpolate, type Translation } from '../i18n/format';
 import { PROMO } from '../data/business';
 
-export type Dish = MenuItem & { kind?: 'roll' | 'box' | 'promo'; rollType?: string };
+export type Dish = MenuItem & { kind?: 'roll' | 'box' | 'promo'; rollType?: string; descriptionParts?: string[] };
 
 // Only ingredients explicitly named in the existing dish descriptions. Unknown
 // compositions stay unspecified; they are never inferred from a photograph.
@@ -33,10 +34,15 @@ const ingredients: Record<string, string[]> = {
 /** Rebuilt in place by rebuildCatalog() whenever admin changes are applied to the menu data. */
 export const dishes: Dish[] = [];
 
+export function promoDescription(t: Translation = interpolate) {
+  return t('מוקפץ צמחוני לבחירה ורול {0} בהרכבה עצמית. אפשר להוסיף למוקפץ עוף, בקר או סלמון בתשלום. דג ברול, מעטפות וציפויים בתוספת תשלום.', t(PROMO.rollType));
+}
+
 function buildDishes(): Dish[] {
   return [
   ...simpleCategories.flatMap((category) => category.items.map((item) => ({
     ...item,
+    descriptionParts: [item.description, category.subtitle].filter((text): text is string => Boolean(text)),
     description: [item.description, category.subtitle].filter(Boolean).join('. ') || undefined,
     ingredients: item.ingredients ?? ingredients[item.id],
     // Coatings, fish and a dish's base aren't offered as removable by default.
@@ -44,7 +50,7 @@ function buildDishes(): Dish[] {
       ['אבוקדו', 'בטטה', 'מלפפון', 'בצל ירוק', 'שומשום', 'שומשום קלוי', 'עירית', 'גזר', 'כרוב', 'פטריות', 'לימון', 'קנפיו', 'ביצה', 'נבטים', 'בוטנים'].includes(name)),
   }))),
   ...combos.items.map((item) => ({ ...item, description: item.bullets.join('\n') })),
-  ...partyTrays.items.map((item) => ({ ...item, description: `${item.description}. ${partyTrays.intro}` })),
+  ...partyTrays.items.map((item) => ({ ...item, description: `${item.description}. ${partyTrays.intro}`, descriptionParts: [item.description ?? '', partyTrays.intro] })),
   { ...sushiBox, name: sushiBox.title, kind: 'box' },
   ...buildYourOwn.rollPrices.map((roll): Dish => ({
     id: `build-${roll.type}`, name: `${roll.type} (הרכבה אישית)`, kind: 'roll', rollType: roll.type,
@@ -52,7 +58,7 @@ function buildDishes(): Dish[] {
     description: [roll.description, roll.singleChoice ? 'בחרו מרכיב אחד: דג או תוספת' : `דג: 1 דג ועד ${roll.vegCountFish} תוספות. צמחוני: עד ${roll.vegCountVeggie} תוספות.`].filter(Boolean).join('. '),
   })),
   { id: PROMO.id, name: PROMO.text, price: `₪${PROMO.numericPrice}`, numericPrice: PROMO.numericPrice,
-    description: `מוקפץ צמחוני לבחירה ורול ${PROMO.rollType} בהרכבה עצמית. אפשר להוסיף למוקפץ עוף, בקר או סלמון בתשלום. דג ברול, מעטפות וציפויים בתוספת תשלום.`,
+    description: promoDescription(),
     image: IMAGES.promo, kind: 'promo' },
   ];
 }

@@ -12,14 +12,9 @@ type RevealProps = {
 
 export function Reveal({ children, delay = 0, y = 28, component = 'div', id, sx }: RevealProps) {
   const ref = React.useRef<HTMLDivElement | null>(null);
-  const [visible, setVisible] = React.useState(false);
+  const [visible, setVisible] = React.useState(() => typeof window === 'undefined');
 
   React.useEffect(() => {
-    if (typeof window === 'undefined') {
-      setVisible(true);
-      return;
-    }
-
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setVisible(true);
       return;

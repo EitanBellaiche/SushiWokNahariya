@@ -13,8 +13,7 @@ export const COLORS = {
   textMuted: '#958d82',
 };
 
-export const theme = createTheme({
-  direction: 'rtl',
+const options = {
   palette: {
     mode: 'dark',
     primary: { main: COLORS.red, light: '#cf4245', dark: COLORS.redDark, contrastText: '#ffffff' },
@@ -69,4 +68,7 @@ export const theme = createTheme({
       },
     },
   },
-});
+} satisfies import('@mui/material').ThemeOptions;
+
+export const theme = createTheme({ ...options, direction: 'rtl' });
+export const ltrTheme = createTheme({ ...options, direction: 'ltr', typography: { ...options.typography, fontFamily: 'Inter, sans-serif' } });

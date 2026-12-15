@@ -5,7 +5,7 @@ import { handleNodeRequest } from '../dist-server/node.js';
 
 process.env.TZ = 'Asia/Jerusalem';
 const root = resolve('dist');
-const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
+const mime = { '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.jpg': 'image/jpeg', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -31,9 +31,16 @@ const server = createServer(async (req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
     const path = resolve(root, `.${decodeURIComponent(url.pathname)}`);
     if (path !== root && !path.startsWith(`${root}/`)) { res.writeHead(403).end(); return; }
-    let target = path;
-    try { if (!(await stat(target)).isFile()) target = resolve(root, 'index.html'); }
-    catch { if (extname(path)) { res.writeHead(404).end(); return; } target = resolve(root, 'index.html'); }
+    const hasExtension = Boolean(extname(path));
+    const candidates = hasExtension ? [path] : [resolve(path, 'index.html'), `${path}.html`, resolve(root, 'index.html')];
+    let target;
+    for (const candidate of candidates) {
+      if (candidate.startsWith(`${root}/`) && (await stat(candidate).catch(() => null))?.isFile()) {
+        target = candidate;
+        break;
+      }
+    }
+    if (!target) { res.writeHead(404).end(); return; }
     const body = await readFile(target);
     res.writeHead(200, { 'Content-Type': mime[extname(target)] ?? 'application/octet-stream', 'X-Content-Type-Options': 'nosniff' });
     res.end(req.method === 'HEAD' ? undefined : body);

@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n/LocaleContext';
 import { useEffect, useState } from 'react';
 import { Box, Typography } from '@mui/material';
 import CampaignRoundedIcon from '@mui/icons-material/CampaignRounded';
@@ -8,6 +9,7 @@ const OPENING_NOTICE = 'מתחדשים בשבילכם! ב־01.01.2027 עוברי
 const OPENING_NOTICE_END = Date.parse('2027-01-02T00:00:00+02:00');
 
 export function SiteNotice() {
+  const t = useTranslation();
   const [showOpeningNotice, setShowOpeningNotice] = useState(() => Date.now() < OPENING_NOTICE_END);
 
   useEffect(() => {
@@ -26,7 +28,7 @@ export function SiteNotice() {
       <CampaignRoundedIcon fontSize="small" aria-hidden="true" sx={{ flexShrink: 0 }} />
       <Box>
         {[...new Set(notices)].map((notice) => (
-          <Typography key={notice} sx={{ fontWeight: 700, fontSize: { xs: '0.8rem', md: '0.875rem' }, textAlign: 'center', whiteSpace: 'pre-line' }}>{notice}</Typography>
+          <Typography key={notice} sx={{ fontWeight: 700, fontSize: { xs: '0.8rem', md: '0.875rem' }, textAlign: 'center', whiteSpace: 'pre-line' }}>{t(notice)}</Typography>
         ))}
       </Box>
     </Box>

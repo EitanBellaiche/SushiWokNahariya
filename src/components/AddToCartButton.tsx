@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n/LocaleContext';
 import { Button, IconButton, Stack, Typography, alpha } from '@mui/material';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import RemoveRoundedIcon from '@mui/icons-material/RemoveRounded';
@@ -17,6 +18,7 @@ type AddToCartButtonProps = {
 
 /** Dish details entry point; compact drinks retain their existing quick-add stepper. */
 export function AddToCartButton({ productId, name, unitPrice, fullWidth, compact }: AddToCartButtonProps) {
+  const t = useTranslation();
   const { addLine, items, updateQuantity, storeOpen } = useCart();
   const openDish = useDishDetails();
   if (unitPrice == null) return null;
@@ -43,7 +45,7 @@ export function AddToCartButton({ productId, name, unitPrice, fullWidth, compact
         >
           <IconButton
             onClick={() => updateQuantity(line.lineId, line.quantity - 1)}
-            aria-label={`הפחת כמות של ${name}`}
+            aria-label={t("הפחת כמות של {0}", t(name))}
             size="small"
             sx={{ width: 30, height: 30, color: COLORS.red }}
           >
@@ -55,7 +57,7 @@ export function AddToCartButton({ productId, name, unitPrice, fullWidth, compact
           <IconButton
             disabled={!storeOpen || line.quantity >= MAX_QUANTITY}
             onClick={() => updateQuantity(line.lineId, line.quantity + 1)}
-            aria-label={`הוסף עוד ${name} להזמנה`}
+            aria-label={t("הוסף עוד {0} להזמנה", t(name))}
             data-testid={`add-to-cart-${productId}`}
             size="small"
             sx={{ width: 30, height: 30, color: COLORS.red }}
@@ -70,7 +72,7 @@ export function AddToCartButton({ productId, name, unitPrice, fullWidth, compact
       <IconButton
         onClick={handleClick}
         disabled={!storeOpen}
-        aria-label={`הוסף ${name} להזמנה`}
+        aria-label={t("הוסף {0} להזמנה", t(name))}
         data-testid={`add-to-cart-${productId}`}
         size="small"
         sx={{
@@ -94,7 +96,7 @@ export function AddToCartButton({ productId, name, unitPrice, fullWidth, compact
       onClick={(event) => { event.stopPropagation(); openDish(productId); }}
       size="small"
       fullWidth={fullWidth}
-      aria-label={`פרטים והתאמה: ${name}`}
+      aria-label={t("פרטים והתאמה: {0}", t(name))}
       aria-haspopup="dialog"
       data-testid={`add-to-cart-${productId}`}
       startIcon={<AddRoundedIcon fontSize="small" />}
@@ -113,8 +115,6 @@ export function AddToCartButton({ productId, name, unitPrice, fullWidth, compact
         '& .MuiButton-startIcon': { ml: 0.5, mr: 0 },
         '&:hover': { bgcolor: alpha(COLORS.red, 0.18) },
       }}
-    >
-      פרטים והתאמה
-    </Button>
+    >{t("פרטים והתאמה")}</Button>
   );
 }

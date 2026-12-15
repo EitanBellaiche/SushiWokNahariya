@@ -1,3 +1,4 @@
+import { useLocale, useTranslation } from '../i18n/LocaleContext';
 import React from 'react';
 import { Box, ButtonBase, Container, Divider, Stack, Typography, alpha } from '@mui/material';
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
@@ -24,6 +25,8 @@ function RollPriceRow({ label, price, hint }: { label: string; price: number; hi
 }
 
 function RollCard({ roll, index, onSelect }: { roll: RollPrice; index: number; onSelect: () => void }) {
+  const t = useTranslation();
+  const locale = useLocale();
   const detailsId = `build-roll-${index}-details`;
   const pricesId = `build-roll-${index}-prices`;
   return (
@@ -32,7 +35,7 @@ function RollCard({ roll, index, onSelect }: { roll: RollPrice; index: number; o
       role="button"
       tabIndex={0}
       onClick={onSelect}
-      aria-label={`בחרו רול ${roll.type} והוסיפו להזמנה`}
+      aria-label={t("בחרו רול {0} והוסיפו להזמנה", t(roll.type))}
       aria-describedby={`${detailsId} ${pricesId}`}
       aria-haspopup="dialog"
       sx={{
@@ -44,20 +47,20 @@ function RollCard({ roll, index, onSelect }: { roll: RollPrice; index: number; o
         '&.Mui-focusVisible': { outline: `2px solid ${COLORS.white}`, outlineOffset: 3 },
       }}
     >
-      <MenuImage src={roll.image} alt={`דוגמה לצורת רול ${roll.type}`} aspectRatio="4 / 3" rounded={0} />
+      <MenuImage src={roll.image} alt={t("דוגמה לצורת רול {0}", t(roll.type))} aspectRatio="4 / 3" rounded={0} />
       <Stack spacing={1.25} sx={{ p: { xs: 1.5, md: 2 }, flex: 1 }}>
         <Box>
-          <Typography component="h3" sx={{ fontSize: { xs: '1rem', md: '1.1rem' }, fontWeight: 800, color: COLORS.white }}><bdi>{roll.type}</bdi></Typography>
-          <Typography id={detailsId} sx={{ mt: 0.4, minHeight: '3em', fontSize: '0.78rem', lineHeight: 1.5, color: COLORS.textSecondary }}>{roll.description}</Typography>
+          <Typography component="h3" sx={{ fontSize: { xs: '1rem', md: '1.1rem' }, fontWeight: 800, color: COLORS.white }}><bdi>{t(roll.type)}</bdi></Typography>
+          <Typography id={detailsId} sx={{ mt: 0.4, minHeight: '3em', fontSize: '0.78rem', lineHeight: 1.5, color: COLORS.textSecondary }}>{roll.description && t(roll.description)}</Typography>
         </Box>
         <Stack id={pricesId} spacing={1.1} divider={<Divider sx={{ borderColor: COLORS.surfaceBorder }} />}>
-          <RollPriceRow label="עם דג" price={roll.fish} hint={roll.singleChoice ? 'דג אחד לבחירה' : `דג אחד + עד ${roll.vegCountFish} תוספות`} />
-          <RollPriceRow label="צמחוני" price={roll.veggie} hint={roll.singleChoice ? 'תוספת אחת לבחירה' : `עד ${roll.vegCountVeggie} תוספות לבחירה`} />
+          <RollPriceRow label={t("עם דג")} price={roll.fish} hint={roll.singleChoice ? t('דג אחד לבחירה') : t("דג אחד + עד {0} תוספות", roll.vegCountFish)} />
+          <RollPriceRow label={t("צמחוני")} price={roll.veggie} hint={roll.singleChoice ? t('תוספת אחת לבחירה') : t("עד {0} תוספות לבחירה", roll.vegCountVeggie)} />
         </Stack>
         <Stack direction="row" justifyContent="space-between" alignItems="center" gap={0.5}
           sx={{ mt: 'auto !important', pt: 1.5, color: COLORS.red }}>
-          <Typography sx={{ fontSize: '0.82rem', fontWeight: 800 }}>להרכבת הרול</Typography>
-          <ArrowBackRoundedIcon sx={{ fontSize: 19 }} />
+          <Typography sx={{ fontSize: '0.82rem', fontWeight: 800 }}>{t("להרכבת הרול")}</Typography>
+          <ArrowBackRoundedIcon sx={{ fontSize: 19, transform: locale === 'he' ? undefined : 'scaleX(-1)' }} />
         </Stack>
       </Stack>
     </ButtonBase>
@@ -65,6 +68,7 @@ function RollCard({ roll, index, onSelect }: { roll: RollPrice; index: number; o
 }
 
 export function BuildYourOwnSection() {
+  const t = useTranslation();
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [initialType, setInitialType] = React.useState<string | undefined>(undefined);
   const openDialogFor = (type: string) => { setInitialType(type); setDialogOpen(true); };
@@ -74,12 +78,12 @@ export function BuildYourOwnSection() {
       sx={{ scrollMarginTop: { xs: '134px', md: '168px' }, py: { xs: 3.5, md: 4.5 } }}>
       <Container maxWidth="lg" disableGutters sx={{ px: { xs: 2.5, md: 3 } }}>
         <Reveal>
-          <SectionHeading id="build-heading" title={buildYourOwn.title} subtitle="בחרו את צורת הרול. את המילוי והתוספות בוחרים בהמשך." />
+          <SectionHeading id="build-heading" title={buildYourOwn.title} subtitle={t("בחרו את צורת הרול. את המילוי והתוספות בוחרים בהמשך.")} />
           <Stack component="ol" direction="row" spacing={1} useFlexGap sx={{ listStyle: 'none', p: 0, mt: 0, mb: 2.5 }}>
             {BUILD_STEPS.map((label, index) => <Stack component="li" key={label} direction="row" alignItems="center" gap={0.75}
               sx={{ flex: 1, minWidth: 0, py: 1, px: { xs: 0.75, sm: 1.5 }, bgcolor: alpha(COLORS.white, 0.025), border: `1px solid ${COLORS.surfaceBorder}`, borderRadius: '12px' }}>
               <Box component="span" aria-hidden="true" sx={{ width: 25, height: 25, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: '50%', bgcolor: COLORS.red, color: COLORS.white, fontSize: '0.8rem', fontWeight: 800 }}>{index + 1}</Box>
-              <Typography sx={{ fontSize: { xs: '0.74rem', sm: '0.82rem' }, color: COLORS.textSecondary, lineHeight: 1.45 }}>{label}</Typography>
+              <Typography sx={{ fontSize: { xs: '0.74rem', sm: '0.82rem' }, color: COLORS.textSecondary, lineHeight: 1.45 }}>{t(label)}</Typography>
             </Stack>)}
           </Stack>
 
