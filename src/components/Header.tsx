@@ -34,7 +34,18 @@ const actionSx = {
 
 export function Header({ overlay }: { overlay: boolean }) {
   const [drawerOpen, setDrawerOpen] = React.useState(false);
+  const [scrolled, setScrolled] = React.useState(false);
   const { totalItems, openCart, storeOpen } = useCart();
+  const showBackground = !overlay || scrolled;
+
+  React.useEffect(() => {
+    if (!overlay) return;
+
+    const updateScrolled = () => setScrolled(window.scrollY > 0);
+    updateScrolled();
+    window.addEventListener('scroll', updateScrolled, { passive: true });
+    return () => window.removeEventListener('scroll', updateScrolled);
+  }, [overlay]);
 
   return (
     <>
@@ -52,7 +63,12 @@ export function Header({ overlay }: { overlay: boolean }) {
           direction="row-reverse"
           alignItems="center"
           justifyContent="space-between"
-          sx={{ px: { xs: 1.25, md: 2.5 }, height: headerControlsHeight }}
+          sx={{
+            px: { xs: 1.25, md: 2.5 },
+            height: headerControlsHeight,
+            bgcolor: showBackground ? COLORS.bg : 'transparent',
+            pointerEvents: showBackground ? 'auto' : 'none',
+          }}
         >
           <IconButton
             onClick={() => setDrawerOpen(true)}

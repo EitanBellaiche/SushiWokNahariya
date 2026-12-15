@@ -53,7 +53,7 @@ function buildDishes(): Dish[] {
     description: [roll.description, roll.singleChoice ? 'בחרו מרכיב אחד: דג או תוספת' : `דג: 1 דג ועד ${roll.vegCountFish} תוספות. צמחוני: עד ${roll.vegCountVeggie} תוספות.`].filter(Boolean).join('. '),
   })),
   { id: PROMO.id, name: PROMO.text, price: `₪${PROMO.numericPrice}`, numericPrice: PROMO.numericPrice,
-    description: 'מוקפץ צמחוני לבחירה ורול I/O או פוטומאקי בהרכבה עצמית. אפשר להוסיף למוקפץ עוף, בקר או סלמון בתשלום. דג ברול, מעטפות וציפויים בתוספת תשלום.',
+    description: `מוקפץ צמחוני לבחירה ורול ${PROMO.rollType} בהרכבה עצמית. אפשר להוסיף למוקפץ עוף, בקר או סלמון בתשלום. דג ברול, מעטפות וציפויים בתוספת תשלום.`,
     image: IMAGES.promo, kind: 'promo', rollCount: 1 },
   ];
 }

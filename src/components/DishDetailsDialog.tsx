@@ -5,7 +5,8 @@ import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import RemoveRoundedIcon from '@mui/icons-material/RemoveRounded';
 import { useCart } from '../cart/CartContext';
 import type { CartLine } from '../cart/types';
-import { buildYourOwn, drinks, sauces, specials, sushiBox, wok, WOK_PROTEIN_CHOICES } from '../data/menu';
+import { PROMO } from '../data/business';
+import { drinks, sauces, specials, sushiBox, wok, WOK_PROTEIN_CHOICES } from '../data/menu';
 import { getDish } from '../dishes/catalog';
 import { configureDish, configuredLine, defaultRoll, EXTRA_SAUCE_PRICE, FREE_SAUCES_PER_ROLL, legacyCustomization, MAX_NOTES, MAX_QUANTITY } from '../dishes/configuration';
 import type { DishCustomization } from '../dishes/types';
@@ -54,7 +55,7 @@ export function DishDetailsDialog({ open, onClose, productId, line }: {
     const dish = getDish(productId);
     setActiveId(productId);
     setSelection(line ? line.customization ?? legacyCustomization(line) : dish.kind === 'roll' ? { roll: defaultRoll(dish.rollType!) }
-      : dish.kind === 'promo' ? { roll: defaultRoll(buildYourOwn.rollPrices[0].type, 'veggie'), wokId: wok.items[0].id, protein: WOK_PROTEIN_CHOICES[0].name }
+      : dish.kind === 'promo' ? { roll: defaultRoll(PROMO.rollType, 'veggie'), wokId: wok.items[0].id, protein: WOK_PROTEIN_CHOICES[0].name }
         : { ...(dish.includesDrinkChoice ? { drink: (dish.drinkChoices?.[0] ?? drinks.items[0].name) } : {}), ...(dish.sideChoices?.length ? { side: dish.sideChoices[0] } : {}) });
     setNotes(line?.notes ?? '');
     setQuantity(line?.quantity ?? 1);

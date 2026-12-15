@@ -31,6 +31,7 @@ export const PROMO = {
   id: 'promo-wok-roll',
   text: 'מוקפץ לבחירה + רול בהרכבה עצמית',
   numericPrice: 79,
+  rollType: 'I/O',
 };
 
 /** Shown at the top of every page when set from the admin page. */

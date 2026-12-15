@@ -1,4 +1,4 @@
-import { Box, Button, Container, Stack, Typography } from '@mui/material';
+import { Box } from '@mui/material';
 import { StoreStatusBanner } from '../components/StoreStatusBanner';
 import { MenuNav } from '../components/MenuNav';
 import { CategoryShortcuts } from '../components/CategoryShortcuts';
@@ -13,7 +13,7 @@ import { ImageDisclaimer } from '../components/MenuImage';
 import { useActiveSection } from '../hooks/useActiveSection';
 import { specials, wok, poke, starters, kids, nigiri, combos, sushiBox, buildYourOwn, partyTrays, sauces, drinks, promotions, navCategories } from '../data/menu';
 import { COLORS } from '../theme';
-import { BUSINESS, PROMO } from '../data/business';
+import { PROMO } from '../data/business';
 import { getDish } from '../dishes/catalog';
 import { headerControlsHeight } from '../components/Header';
 
@@ -47,7 +47,9 @@ export function HomePage() {
   return (
     <Box id="top" component="main">
       <Box
+        component="h1"
         sx={{
+          m: 0,
           position: 'relative',
           overflow: 'hidden',
           bgcolor: COLORS.bg,
@@ -63,7 +65,7 @@ export function HomePage() {
         <Box
           component="img"
           src={openingArtwork}
-          alt="Sushi Wok Nahariya – הסושי הטוב בנהריה"
+          alt="Sushi Wok Nahariya – הטעם האסייתי של נהריה"
           width={1199}
           height={1312}
           fetchPriority="high"
@@ -78,21 +80,6 @@ export function HomePage() {
       </Box>
 
       <StoreStatusBanner />
-
-      <Container component="section" aria-labelledby="home-heading" maxWidth="lg" sx={{ py: { xs: 2.5, md: 4 } }}>
-        <Stack spacing={1.5} sx={{ textAlign: 'center', alignItems: 'center' }}>
-          <Typography id="home-heading" component="h1" sx={{ fontSize: { xs: '1.6rem', md: '2.25rem' }, fontWeight: 800, lineHeight: 1.2 }}>
-            סושי ווק נהריה
-          </Typography>
-          <Typography sx={{ color: COLORS.textSecondary, fontSize: { xs: '0.9rem', md: '1.1rem' } }}>
-            סושי ואוכל אסייתי · משלוחים ואיסוף עצמי בנהריה
-          </Typography>
-          <Typography sx={{ color: COLORS.textSecondary, fontSize: '0.82rem' }}>{BUSINESS.kosherAuthority}</Typography>
-          <Button variant="contained" size="large" href="#menu-top" sx={{ px: 4, minHeight: 48 }}>
-            לתפריט ולהזמנה
-          </Button>
-        </Stack>
-      </Container>
 
       <Box id="menu-top" sx={{ scrollMarginTop: headerControlsHeight }}>
         <MenuNav activeId={activeId} />

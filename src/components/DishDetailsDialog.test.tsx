@@ -222,7 +222,8 @@ describe('dish dialog and checkout UI', () => {
     } else {
       expect(within(dialog).getByRole('combobox', { name: 'תוספת למוקפץ' }).textContent).toContain('צמחוני');
       expect(within(dialog).getByText(/אפשר להוסיף למוקפץ עוף, בקר או סלמון בתשלום/)).toBeTruthy();
-      expect(within(dialog).getByRole('combobox', { name: 'סוג רול' }).textContent).toContain('I/O');
+      expect(within(dialog).queryByRole('combobox', { name: 'סוג רול' })).toBeNull();
+      expect(within(dialog).getByText('רול I/O כלול במבצע')).toBeTruthy();
       expect(screen.getByRole('button', { name: /הוסף לסל.*₪79/ })).toBeTruthy();
     }
   });

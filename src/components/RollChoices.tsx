@@ -6,17 +6,21 @@ import type { RollSelection } from '../dishes/types';
 export function RollChoices({ value, onChange, promo, onTypeChange }: {
   value: RollSelection; onChange: (value: RollSelection) => void; promo?: boolean; onTypeChange?: (type: string) => void;
 }) {
-  const rolls = buildYourOwn.rollPrices.filter((r) => !promo || ['I/O', 'פוטומאקי'].includes(r.type));
+  const rolls = buildYourOwn.rollPrices;
   const roll = rolls.find((r) => r.type === value.type)!;
   const limit = roll.singleChoice ? 1 : (value.base === 'fish' ? roll.vegCountFish : roll.vegCountVeggie) ?? 0;
   return (
     <>
-      <TextField select fullWidth label="סוג רול" value={value.type} onChange={(e) => {
-        onChange(defaultRoll(e.target.value, promo ? 'veggie' : 'fish'));
-        onTypeChange?.(e.target.value);
-      }}>
-        {rolls.map((r) => <MenuItem key={r.type} value={r.type}>{r.type} · דג ₪{r.fish} / צמחוני ₪{r.veggie}</MenuItem>)}
-      </TextField>
+      {promo ? (
+        <Typography sx={{ fontWeight: 700 }}>רול {value.type} כלול במבצע</Typography>
+      ) : (
+        <TextField select fullWidth label="סוג רול" value={value.type} onChange={(e) => {
+          onChange(defaultRoll(e.target.value));
+          onTypeChange?.(e.target.value);
+        }}>
+          {rolls.map((r) => <MenuItem key={r.type} value={r.type}>{r.type} · דג ₪{r.fish} / צמחוני ₪{r.veggie}</MenuItem>)}
+        </TextField>
+      )}
       <TextField select fullWidth label="בסיס הרול" value={value.base} onChange={(e) => onChange(defaultRoll(value.type, e.target.value as 'fish' | 'veggie'))}>
         <MenuItem value="fish">דג{promo ? ` (+₪${roll.fish - roll.veggie})` : ''}</MenuItem>
         <MenuItem value="veggie">צמחוני</MenuItem>

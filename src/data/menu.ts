@@ -522,9 +522,7 @@ export const promotions = { id: 'promotions', title: 'מבצעים', navLabel: '
 // Single source of truth for category order — every nav surface (main menu,
 // desktop/mobile category nav, category shortcuts, the drawer, and section
 // anchors) is built by mapping over this list, so they can't drift apart.
-// Sushi Box follows specials, and the kids' menu precedes party trays.
 export const navCategories = [
-  { id: promotions.id, label: promotions.navLabel },
   { id: starters.id, label: starters.navLabel },
   { id: poke.id, label: poke.navLabel },
   { id: wok.id, label: wok.navLabel },
@@ -534,6 +532,7 @@ export const navCategories = [
   { id: combos.id, label: combos.navLabel },
   { id: nigiri.id, label: nigiri.navLabel },
   { id: kids.id, label: kids.navLabel },
+  { id: promotions.id, label: promotions.navLabel },
   { id: partyTrays.id, label: partyTrays.navLabel },
   { id: sauces.id, label: sauces.navLabel },
   { id: drinks.id, label: drinks.navLabel },

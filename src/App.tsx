@@ -32,7 +32,7 @@ function AppShell() {
   useScrollToTopOnNavigate();
 
   return (
-    <Box sx={{ bgcolor: COLORS.bg, minHeight: '100vh', pb: { xs: 9, md: 0 } }}>
+    <Box sx={{ bgcolor: COLORS.bg, minHeight: '100vh', pb: { xs: 'calc(72px + env(safe-area-inset-bottom, 0px))', md: 0 } }}>
       <Box
         component="a"
         href="#main-content"

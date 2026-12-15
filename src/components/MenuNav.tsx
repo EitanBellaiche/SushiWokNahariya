@@ -1,4 +1,4 @@
-import { Box, alpha } from '@mui/material';
+import { Box } from '@mui/material';
 import { navCategories } from '../data/menu';
 import { COLORS } from '../theme';
 import { headerControlsHeight } from './Header';
@@ -16,8 +16,7 @@ export function MenuNav({ activeId }: MenuNavProps) {
         position: 'sticky',
         top: headerControlsHeight,
         zIndex: 15,
-        bgcolor: alpha(COLORS.bg, 0.92),
-        backdropFilter: 'blur(10px)',
+        bgcolor: COLORS.bg,
         borderBottom: '1px solid',
         borderColor: COLORS.surfaceBorder,
       }}

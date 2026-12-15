@@ -101,11 +101,11 @@ test('build-your-own roll has a black dialog and sauce pricing', async ({ page }
 test('opening artwork, ordering links and the temporary notice on the home page', async ({ page }) => {
   const notice = page.getByText('מתחדשים בשבילכם! ב־01.01.2027 עוברים לסניף החדש שלנו – הרצל 65, נהריה.', { exact: true });
   await expect(notice).toBeVisible();
-  const artwork = page.getByRole('img', { name: 'Sushi Wok Nahariya – הסושי הטוב בנהריה' });
+  const artwork = page.getByRole('img', { name: 'Sushi Wok Nahariya – הטעם האסייתי של נהריה' });
   await expect.poll(() => artwork.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBe(1199);
   const artworkBounds = (await artwork.boundingBox())!;
   const noticeBounds = (await page.getByRole('status').filter({ hasText: 'מתחדשים בשבילכם!' }).boundingBox())!;
-  const orderLink = page.getByRole('link', { name: 'לתפריט ולהזמנה' });
+  await expect(page.getByRole('link', { name: 'לתפריט ולהזמנה' })).toHaveCount(0);
   const viewport = page.viewportSize()!;
   expect(artworkBounds.y).toBeCloseTo(noticeBounds.y + noticeBounds.height, 0);
   expect(artworkBounds.height).toBeCloseTo(artworkBounds.width * 1312 / 1199, 0);
@@ -115,7 +115,6 @@ test('opening artwork, ordering links and the temporary notice on the home page'
   } else {
     expect(artworkBounds.x + artworkBounds.width / 2).toBeCloseTo(viewport.width / 2, 0);
     expect(artworkBounds.y + artworkBounds.height).toBeLessThan(viewport.height);
-    await expect(orderLink).toBeInViewport({ ratio: 1 });
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth === window.innerWidth)).toBe(true);
 
@@ -134,12 +133,19 @@ test('opening artwork, ordering links and the temporary notice on the home page'
   await expect(page).toHaveURL(/#promotions$/);
   await expect(drawer).toBeHidden();
 
-  await orderLink.click();
+  await menuButton.click();
+  await drawer.getByRole('link', { name: 'תפריט', exact: true }).click();
   await expect(page).toHaveURL(/#menu-top$/);
+  await expect(drawer).toBeHidden();
 
   const promo = page.getByRole('region', { name: 'מבצעים', exact: true });
   const shortcuts = page.getByRole('navigation', { name: 'קיצורי דרך לקטגוריות' });
-  expect((await promo.boundingBox())!.y).toBeGreaterThan((await shortcuts.boundingBox())!.y);
+  const categoryBar = page.getByRole('navigation', { name: 'ניווט בין קטגוריות התפריט' });
+  for (const nav of [categoryBar, shortcuts]) {
+    await expect(nav.getByRole('link').first()).toHaveText('מנות פתיחה');
+    await expect(nav.locator('a[href="#kids"] + a[href="#promotions"]')).toHaveText('מבצעים');
+  }
+  await expect(promo.and(page.locator('#kids + #promotions'))).toHaveCount(1);
   const row = promo.getByRole('button', { name: /^הוספה לסל:/ });
   await expect(row).toContainText('₪79');
   await row.click();
@@ -165,6 +171,34 @@ test('opening artwork, ordering links and the temporary notice on the home page'
   await expect(promo.getByRole('button', { name: /^הוספה לסל:/ })).toBeVisible();
 });
 
+test('mobile controls cover scrolling menu content', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile');
+  await page.setViewportSize({ width: 430, height: 932 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+
+  const headerBar = page.getByRole('banner').getByRole('button', { name: 'פתיחת תפריט ניווט' }).locator('..');
+  const categoryBar = page.getByRole('navigation', { name: 'ניווט בין קטגוריות התפריט' });
+  const orderBar = page.getByRole('group', { name: 'פעולות הזמנה מהירות' });
+  await expect(headerBar).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+  await categoryBar.getByRole('link', { name: 'מנות פתיחה', exact: true }).click();
+  await expect(page).toHaveURL(/#starters$/);
+
+  for (const bar of [headerBar, categoryBar, orderBar]) {
+    await expect(bar).toHaveCSS('background-color', 'rgb(10, 9, 8)');
+    await expect(bar).toBeInViewport({ ratio: 1 });
+  }
+  const headerBounds = (await headerBar.boundingBox())!;
+  const categoryBounds = (await categoryBar.boundingBox())!;
+  const orderBounds = (await orderBar.boundingBox())!;
+  expect(headerBounds.y).toBe(0);
+  expect(categoryBounds.y).toBe(headerBounds.height);
+  expect(orderBounds.y + orderBounds.height).toBe(932);
+
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(headerBar).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+});
+
 test('promo upgrades reach the server pricing, order summary and WhatsApp message', async ({ page }) => {
   let sentUrl = '';
   await page.exposeFunction('captureOrderUrl', (url: string) => { sentUrl = url; });
@@ -179,15 +213,16 @@ test('promo upgrades reach the server pricing, order summary and WhatsApp messag
 
   await page.getByRole('button', { name: /^הוספה לסל: מוקפץ/ }).click();
   const dish = page.getByRole('dialog', { name: 'מוקפץ לבחירה + רול בהרכבה עצמית' });
+  await expect(dish.getByText('רול I/O כלול במבצע')).toBeVisible();
   for (const [label, option] of [
-    ['בחירת מוקפץ', /^סמוקי נודלס/], ['תוספת למוקפץ', /^בקר/], ['סוג רול', /^פוטומאקי/],
+    ['בחירת מוקפץ', /^סמוקי נודלס/], ['תוספת למוקפץ', /^בקר/],
     ['בסיס הרול', /^דג/], ['בחירת דג', /^טונה אדומה/], ['מעטפה בתוספת תשלום', /^טונה\s/],
     ['ציפוי בתוספת תשלום', /^טיגון פנקו/],
   ] as const) {
     await dish.getByRole('combobox', { name: new RegExp(`^${label}`) }).click();
     await page.getByRole('option', { name: option }).click();
   }
-  for (const vegetable of ['אבוקדו', 'מלפפון', 'בטטה']) {
+  for (const vegetable of ['אבוקדו', 'מלפפון']) {
     await dish.getByRole('checkbox', { name: vegetable, exact: true }).check();
   }
   const sauces = dish.getByRole('group', { name: 'בחירת רטבים' });
@@ -195,7 +230,7 @@ test('promo upgrades reach the server pricing, order summary and WhatsApp messag
     await sauces.getByRole('checkbox', { name: sauce, exact: true }).check();
   }
   // Base + beef + fish upgrade + red tuna + wrap + panko + one extra sauce.
-  const total = 79 + 15 + 4 + 3 + 12 + 5 + 2;
+  const total = 79 + 15 + 5 + 3 + 12 + 5 + 2;
   await dish.getByRole('button', { name: new RegExp(`הוסף לסל.*₪${total}`) }).click();
   await page.locator('header').getByRole('button', { name: 'פתיחת ההזמנה שלי' }).click();
   await page.getByRole('button', { name: 'מעבר לפרטי הזמנה' }).click();
@@ -342,8 +377,8 @@ test('both December additions show the supplied descriptions and can be ordered'
   await expect(page.getByRole('button', { name: 'עריכת ' + comboName, exact: true })).toBeVisible();
 });
 
-test('the kids section comes immediately before party trays in the menu and navigation', async ({ page }) => {
-  const categoryIds = ['promotions', 'starters', 'poke', 'wok', 'specials', 'sushibox', 'build', 'combos', 'nigiri', 'kids', 'trays', 'sauces', 'drinks'];
+test('promotions come immediately after kids in the menu and navigation', async ({ page }) => {
+  const categoryIds = ['starters', 'poke', 'wok', 'specials', 'sushibox', 'build', 'combos', 'nigiri', 'kids', 'promotions', 'trays', 'sauces', 'drinks'];
   const nav = page.getByRole('navigation', { name: 'ניווט בין קטגוריות התפריט' });
   await expect(nav.getByRole('link')).toHaveCount(categoryIds.length);
   expect(await nav.getByRole('link').evaluateAll((links) => links.map((link) => link.getAttribute('href'))))

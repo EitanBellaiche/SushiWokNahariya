@@ -58,7 +58,7 @@ export function defaultRoll(type: string, base: 'fish' | 'veggie' = 'fish'): Rol
 function configureRoll(roll: RollSelection | undefined, promo: boolean, partial: boolean) {
   check(roll, 'יש לבחור הרכב לרול');
   const definition = buildYourOwn.rollPrices.find((r) => r.type === roll.type);
-  check(definition && (!promo || ['I/O', 'פוטומאקי'].includes(roll.type)), 'סוג רול לא תקין');
+  check(definition && (!promo || roll.type === PROMO.rollType), 'סוג רול לא תקין');
   const fish = roll.base === 'fish';
   const fishChoice = roll.fish ? buildYourOwn.fish.find((f) => f.name === roll.fish) : undefined;
   check(!roll.fish || (fish && fishChoice), 'בחירת דג לא תקינה');

@@ -12,6 +12,8 @@ export function MobileOrderBar() {
 
   return (
     <Box
+      role="group"
+      aria-label="פעולות הזמנה מהירות"
       sx={{
         position: 'fixed',
         left: 0,
@@ -21,7 +23,9 @@ export function MobileOrderBar() {
         display: { xs: 'block', md: 'none' },
         p: 1.1,
         pb: 'calc(env(safe-area-inset-bottom, 0px) + 10px)',
-        background: `linear-gradient(0deg, ${COLORS.bg} 60%, transparent 100%)`,
+        bgcolor: COLORS.bg,
+        borderTop: '1px solid',
+        borderColor: COLORS.surfaceBorder,
       }}
     >
       <Box

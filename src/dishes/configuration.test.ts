@@ -87,6 +87,7 @@ describe('dish configuration and cart persistence', () => {
     expect(restoreCart(JSON.stringify([beforePriceChange]))[0].unitPrice).toBe(79);
     expect(configureDish('promo-wok-roll', { ...c, protein: 'בקר', roll: { ...defaultRoll('I/O'), vegetables: ['אבוקדו', 'מלפפון'], wrap: 'טונה', coating: 'טיגון פנקו' } }).unitPrice).toBe(116);
     expect(() => configureDish('promo-wok-roll', { ...c, roll: { ...c.roll, vegetables: ['אבוקדו'] } })).toThrow();
+    expect(() => configureDish('promo-wok-roll', { ...c, roll: { ...c.roll, type: 'פוטומאקי', vegetables: ['אבוקדו', 'מלפפון', 'בטטה', 'גזר'] } })).toThrow('סוג רול לא תקין');
     expect(() => configureDish('promo-wok-roll', { ...c, roll: { ...c.roll, type: 'מאקי' } })).toThrow();
   });
   it('rejects a third vegetable in a sushi sandwich with fish and allows it in the veggie version', () => {
