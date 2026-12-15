@@ -310,7 +310,6 @@ export type ComboItem = {
   price: string;
   numericPrice: number;
   bullets: string[];
-  rollCount: number;
   image?: string;
   /** Required choice, same mechanism as MenuItem.addonChoices. */
   addonChoices?: MenuAddon[];
@@ -327,7 +326,6 @@ export const combos: { id: string; navLabel: string; title: string; items: Combo
       name: 'קומבינציית סלמון (18 יח׳)',
       price: '₪119',
       numericPrice: 119,
-      rollCount: 2,
       bullets: [
         '8 יח׳ I/O סלמון, אבוקדו ובטטה, במעטפת סלמון',
         '8 יח׳ I/O סלמון, טמאגו, מלפפון ובצל ירוק, במעטפת סלמון',
@@ -345,7 +343,6 @@ export const combos: { id: string; navLabel: string; title: string; items: Combo
       name: 'קומבינציה מטוגנת (12 יח׳)',
       price: '₪84',
       numericPrice: 84,
-      rollCount: 2,
       bullets: [
         '8 יח׳ I/O סלמון, אבוקדו ובטטה בטמפורה ופנקו',
         '4 יח׳ סנדוויץ׳ סושי סלמון, אבוקדו בטמפורה ופנקו',
@@ -357,7 +354,6 @@ export const combos: { id: string; navLabel: string; title: string; items: Combo
       name: 'קומבינציה צמחונית (24 יח׳)',
       price: '₪88',
       numericPrice: 88,
-      rollCount: 3,
       bullets: [
         '8 יח׳ I/O בטטה, מלפפון, אבוקדו במעטפת בצל ירוק',
         '8 יח׳ פוטומאקי מלפפון, אבוקדו, גזר ועירית',
@@ -370,7 +366,6 @@ export const combos: { id: string; navLabel: string; title: string; items: Combo
       name: 'קומבנציית הקלאסית (24 יח׳)',
       price: '₪96',
       numericPrice: 96,
-      rollCount: 3,
       bullets: [
         '8 יח׳ רול סלמון, אבוקדו וקנפיו.',
         '8 יח׳ רול סלמון בטמפורה ומלפפון.',

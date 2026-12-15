@@ -8,35 +8,13 @@ import type { CartLine } from '../cart/types';
 import { PROMO } from '../data/business';
 import { drinks, sauces, specials, sushiBox, wok, WOK_PROTEIN_CHOICES } from '../data/menu';
 import { getDish } from '../dishes/catalog';
-import { configureDish, configuredLine, defaultRoll, EXTRA_SAUCE_PRICE, FREE_SAUCES_PER_ROLL, legacyCustomization, MAX_NOTES, MAX_QUANTITY } from '../dishes/configuration';
+import { configureDish, configuredLine, defaultRoll, legacyCustomization, MAX_NOTES, MAX_QUANTITY } from '../dishes/configuration';
 import type { DishCustomization } from '../dishes/types';
 import { useDialogReturnFocus } from '../hooks/useDialogReturnFocus';
 import { COLORS } from '../theme';
 import { MenuImage } from './MenuImage';
 import { StoreClosedNotice } from './StoreClosedNotice';
 import { RollChoices } from './RollChoices';
-
-function RollSauceChoices({ label, selected, onChange }: {
-  label: string; selected: string[]; onChange: (ids: string[]) => void;
-}) {
-  return (
-    <Box component="fieldset" sx={{ border: 0, p: 0, m: 0, minWidth: 0 }}>
-      <Typography component="legend" sx={{ fontWeight: 700 }}>{label}</Typography>
-      <Typography variant="body2" color="text.secondary" role="status">
-        נותרו {Math.max(0, FREE_SAUCES_PER_ROLL - selected.length)} רטבים בחינם לרול
-      </Typography>
-      <Typography variant="body2" color="text.secondary">כל רוטב מעבר ל-{FREE_SAUCES_PER_ROLL} עולה ₪{EXTRA_SAUCE_PRICE} לרול.</Typography>
-      <FormGroup sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-        {sauces.items.map((sauce) => (
-          <FormControlLabel key={sauce.id} label={sauce.name} sx={{ m: 0 }} control={<Checkbox
-            checked={selected.includes(sauce.id)}
-            onChange={(_, checked) => onChange(checked ? [...selected, sauce.id] : selected.filter((id) => id !== sauce.id))}
-          />} />
-        ))}
-      </FormGroup>
-    </Box>
-  );
-}
 
 export function DishDetailsDialog({ open, onClose, productId, line }: {
   open: boolean; onClose: () => void; productId: string; line?: CartLine;
@@ -63,8 +41,6 @@ export function DishDetailsDialog({ open, onClose, productId, line }: {
   }, [open, productId, line]);
 
   const dish = getDish(activeId);
-  const rollCount = dish.rollCount ?? 0;
-  const rollSauces = selection.rollSauces ?? [];
   const patch = (value: Partial<DishCustomization>) => { setSelection((prev) => ({ ...prev, ...value })); setError(''); };
   const toggle = (key: 'removedIngredients' | 'addons' | 'rollIds', value: string, checked: boolean) => patch({
     [key]: checked ? [...(selection[key] ?? []), value] : (selection[key] ?? []).filter((s) => s !== value),
@@ -157,15 +133,6 @@ export function DishDetailsDialog({ open, onClose, productId, line }: {
               <FormGroup>{dish.optionalAddons.map((addon) => <FormControlLabel key={addon.name} label={`${addon.name} (+₪${addon.price})`} control={<Checkbox
                 checked={selection.addons?.includes(addon.name) ?? false} onChange={(_, checked) => toggle('addons', addon.name, checked)} />} />)}</FormGroup>
             </Box>}
-            {!!rollCount && !!sauces.items.length && <Stack spacing={2}>
-              {quantity > 1 && <Typography variant="body2" color="text.secondary">בחירת הרטבים חלה על כל אחת מ-{quantity} המנות בכמות שבחרתם.</Typography>}
-              {Array.from({ length: rollCount }, (_, index) => (
-                <RollSauceChoices key={index} label={rollCount === 1 ? 'בחירת רטבים' : `רטבים לרול ${index + 1}`}
-                  selected={rollSauces[index] ?? []}
-                  onChange={(ids) => patch({ rollSauces: Array.from({ length: rollCount }, (_, i) => i === index ? ids : rollSauces[i] ?? []) })}
-                />
-              ))}
-            </Stack>}
             <TextField label="בקשות מיוחדות למנה" placeholder="למשל: בלי חריף, לחתוך ל-10 יחידות" fullWidth multiline minRows={3}
               value={notes} onChange={(e) => setNotes(e.target.value)} inputProps={{ maxLength: MAX_NOTES }} helperText={`${notes.length}/${MAX_NOTES}`} />
             <Stack direction="row" alignItems="center" justifyContent="space-between">

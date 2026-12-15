@@ -1,8 +1,8 @@
-import { buildYourOwn, combos, IMAGES, partyTrays, simpleCategories, specials, sushiBox } from '../data/menu';
+import { buildYourOwn, combos, IMAGES, partyTrays, simpleCategories, sushiBox } from '../data/menu';
 import type { MenuItem } from '../data/menu';
 import { PROMO } from '../data/business';
 
-export type Dish = MenuItem & { kind?: 'roll' | 'box' | 'promo'; rollType?: string; rollCount?: number };
+export type Dish = MenuItem & { kind?: 'roll' | 'box' | 'promo'; rollType?: string };
 
 // Only ingredients explicitly named in the existing dish descriptions. Unknown
 // compositions stay unspecified; they are never inferred from a photograph.
@@ -37,7 +37,6 @@ function buildDishes(): Dish[] {
   return [
   ...simpleCategories.flatMap((category) => category.items.map((item) => ({
     ...item,
-    rollCount: category.id === specials.id ? 1 : undefined,
     description: [item.description, category.subtitle].filter(Boolean).join('. ') || undefined,
     ingredients: item.ingredients ?? ingredients[item.id],
     // Coatings, fish and a dish's base aren't offered as removable by default.
@@ -48,13 +47,13 @@ function buildDishes(): Dish[] {
   ...partyTrays.items.map((item) => ({ ...item, description: `${item.description}. ${partyTrays.intro}` })),
   { ...sushiBox, name: sushiBox.title, kind: 'box' },
   ...buildYourOwn.rollPrices.map((roll): Dish => ({
-    id: `build-${roll.type}`, name: `${roll.type} (הרכבה אישית)`, kind: 'roll', rollType: roll.type, rollCount: 1,
+    id: `build-${roll.type}`, name: `${roll.type} (הרכבה אישית)`, kind: 'roll', rollType: roll.type,
     price: `דג ₪${roll.fish} · צמחוני ₪${roll.veggie}`, image: roll.image ?? IMAGES.buildYourOwnHero,
     description: [roll.description, roll.singleChoice ? 'בחרו מרכיב אחד: דג או תוספת' : `דג: 1 דג ועד ${roll.vegCountFish} תוספות. צמחוני: עד ${roll.vegCountVeggie} תוספות.`].filter(Boolean).join('. '),
   })),
   { id: PROMO.id, name: PROMO.text, price: `₪${PROMO.numericPrice}`, numericPrice: PROMO.numericPrice,
     description: `מוקפץ צמחוני לבחירה ורול ${PROMO.rollType} בהרכבה עצמית. אפשר להוסיף למוקפץ עוף, בקר או סלמון בתשלום. דג ברול, מעטפות וציפויים בתוספת תשלום.`,
-    image: IMAGES.promo, kind: 'promo', rollCount: 1 },
+    image: IMAGES.promo, kind: 'promo' },
   ];
 }
 

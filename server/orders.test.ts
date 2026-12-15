@@ -76,66 +76,44 @@ describe('server price validation and the restaurant order', () => {
     expect(second).toEqual(first);
     expect((await handleRequest(request({ ...input, expectedSubtotal: 1 }))).status).toBe(400);
   });
-  it.each([0, 1, 2, 3, 4, 5])('prices %s selected sauces once per ordered roll and includes them in WhatsApp', async (count) => {
-    const selected = sauces.items.slice(0, count);
-    const extra = [0, 0, 0, 0, 2, 4][count];
-    const expectedSubtotal = 2 * (48 + extra);
+  it('ignores former roll sauce selections when pricing and summarizing an order', async () => {
     const input = {
-      ...payload(), expectedSubtotal,
+      ...payload(), expectedSubtotal: 96,
       items: [{ productId: 'crispy-roll', lineId: 'line-1', quantity: 2,
-        customization: { rollSauces: [selected.map((sauce) => sauce.id)] }, unitPrice: 1, options: ['רטבים מזויפים'] }],
+        customization: { rollSauces: [sauces.items.slice(0, 4).map((sauce) => sauce.id)] },
+        unitPrice: 50, options: ['רטבים: סויה'] }],
     };
     const response = await handleRequest(request(input));
     expect(response.status).toBe(200);
     const order = await response.json();
-    expect(order.subtotal).toBe(expectedSubtotal);
-    expect(order.total).toBe(expectedSubtotal + 20);
-    expect(order.items[0].unitPrice).toBe(48 + extra);
-    const summary = `רטבים: ${selected.map((sauce) => sauce.name).join(', ')}`;
-    expect(order.items[0].options).toEqual(count ? [summary] : []);
-    const message = new URL(buildOrderWhatsAppLink(order)).searchParams.get('text');
-    if (count) expect(message).toContain(`• ${summary}`);
-    if (extra) {
-      expect((await handleRequest(request({ ...input, expectedSubtotal: 96 }))).status).toBe(400);
-      expect((await handleRequest(request({ ...input, expectedSubtotal: expectedSubtotal + 2 * extra }))).status).toBe(400);
-    }
+    expect(order.subtotal).toBe(96);
+    expect(order.items[0]).toMatchObject({ unitPrice: 48, options: [], customization: {} });
+    expect(order.items[0].customization).not.toHaveProperty('rollSauces');
+    expect(new URL(buildOrderWhatsAppLink(order)).searchParams.get('text')).not.toContain('רטבים');
+    expect(() => prepareOrder({ ...input, expectedSubtotal: 100 }, openTime)).toThrow('מחיר ההזמנה השתנה');
   });
-  it('validates the roll scope and prices each roll in a combo independently', () => {
-    const ids = sauces.items.slice(0, 5).map((sauce) => sauce.id);
-    const roll = { ...defaultRoll('I/O'), vegetables: ['אבוקדו'], wrap: 'סלמון נא' };
-    expect(configuredLine('build-I/O', { roll, rollSauces: [ids] }, 1).unitPrice).toBe(58);
-    const combo = configuredLine('salmon-combo', { choice: 'סלמון נא', rollSauces: [ids, ids.slice(0, 4)] }, 1);
-    expect(combo.unitPrice).toBe(125);
-    expect(combo.options).toEqual(['אופן הכנה: סלמון נא', 'רטבים לרול 1: ספייסי מיונז, טריאקי, סויה, גינגר, ווסאבי', 'רטבים לרול 2: ספייסי מיונז, טריאקי, סויה, גינגר']);
-    for (const productId of ['tray-veggie', 'sushibox', 'water']) {
-      expect(() => configuredLine(productId, { rollSauces: [ids] }, 1)).toThrow('בחירה אינה מתאימה למנה');
-    }
-    expect(() => configuredLine('crispy-roll', { rollSauces: [ids, ids] }, 1)).toThrow('בחירת רטבים לא תקינה');
-    expect(() => configuredLine('crispy-roll', { rollSauces: [['unknown']] }, 1)).toThrow('רוטב אינו זמין לבחירה');
-    expect(() => configuredLine('crispy-roll', { rollSauces: [[ids[0], ids[0]]] }, 1)).toThrow('בחירה כפולה אינה מותרת');
-  });
-  it('accepts the two new dishes and includes their names and sauces in the restaurant order', async () => {
+  it('accepts rolls, combos and separate sauce items in the same order', async () => {
     const input = {
       ...payload(), expectedSubtotal: 150,
       items: [
-        { productId: 'tiger-roll', lineId: 'tiger', quantity: 1, customization: {
-          rollSauces: [sauces.items.slice(0, 4).map((sauce) => sauce.id)],
-        } },
+        { productId: 'tiger-roll', lineId: 'tiger', quantity: 1, customization: {} },
         { productId: 'classic-combo', lineId: 'classic', quantity: 1, customization: {} },
+        { productId: 'sauce-soy', lineId: 'soy', quantity: 1, customization: {} },
       ],
     };
     const response = await handleRequest(request(input));
     expect(response.status).toBe(200);
     const order = await response.json();
     expect(order.items).toMatchObject([
-      { name: 'טייגר רול (8 יח\')', unitPrice: 54, options: ['רטבים: ספייסי מיונז, טריאקי, סויה, גינגר'] },
-      { name: 'קומבנציית הקלאסית (24 יח׳)', unitPrice: 96, options: [] },
+      { productId: 'tiger-roll', unitPrice: 52, options: [] },
+      { productId: 'classic-combo', unitPrice: 96, options: [] },
+      { productId: 'sauce-soy', unitPrice: 2, options: [] },
     ]);
     expect(order.subtotal).toBe(150);
     const message = new URL(buildOrderWhatsAppLink(order)).searchParams.get('text');
-    expect(message).toContain('טייגר רול (8 יח\')');
+    expect(message).toContain('טייגר רול');
     expect(message).toContain('קומבנציית הקלאסית (24 יח׳)');
-    expect(message).toContain('רטבים: ספייסי מיונז, טריאקי, סויה, גינגר');
+    expect(message).toContain('סויה');
   });
   it('validates all existing special flows together without losing selections', () => {
     const lines = [

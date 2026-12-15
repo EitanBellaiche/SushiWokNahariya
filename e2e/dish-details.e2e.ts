@@ -40,62 +40,62 @@ test('dish card, live price, focus, internal scrolling and menu position', async
   expect(errors).toEqual([]);
 });
 
-test('sauces update the price per roll and survive cart editing and reload', async ({ page }, testInfo) => {
+test('rolls omit sauce selection and keep other changes through cart editing and reload', async ({ page }) => {
   const card = page.getByRole('button', { name: 'פרטים והתאמה: ספייסי סלמון (8 יח׳)', exact: true });
   await card.click();
   let dialog = page.getByRole('dialog', { name: 'ספייסי סלמון (8 יח׳)', exact: true });
-  const sauces = dialog.getByRole('group', { name: 'בחירת רטבים' });
-  await expect(sauces.getByRole('status')).toHaveText('נותרו 3 רטבים בחינם לרול');
+  await expect(dialog.getByText(/רטבים/)).toHaveCount(0);
   const add = dialog.getByRole('button', { name: /הוסף לסל/ });
   await expect(add).toContainText('₪56');
-  for (const [index, name] of ['ספייסי מיונז', 'טריאקי', 'סויה', 'גינגר', 'ווסאבי'].entries()) {
-    await sauces.getByRole('checkbox', { name, exact: true }).check();
-    await expect(add).toContainText(`₪${[56, 56, 56, 58, 60][index]}`);
-    await expect(sauces.getByRole('status')).toHaveText(`נותרו ${Math.max(0, 2 - index)} רטבים בחינם לרול`);
-  }
   await dialog.getByRole('button', { name: 'הוסף כמות' }).click();
-  await expect(add).toContainText('₪120');
-  await sauces.getByRole('checkbox', { name: 'סויה', exact: true }).scrollIntoViewIfNeeded();
-  await page.screenshot({ path: `/tmp/sushi-roll-sauces-${testInfo.project.name}.png` });
+  await expect(add).toContainText('₪112');
   await dialog.getByRole('checkbox', { name: 'ללא מלפפון' }).check();
   await dialog.getByRole('textbox', { name: 'בקשות מיוחדות למנה' }).fill('לחתוך ל-10 יחידות');
   await add.click();
   await expect(dialog).toBeHidden();
+  await page.evaluate(() => {
+    const key = 'sushiwok:cart:v1';
+    const [line] = JSON.parse(localStorage.getItem(key)!);
+    line.customization.rollSauces = [['sauce-spicy-mayo', 'sauce-teriyaki', 'sauce-soy', 'sauce-ginger']];
+    line.options.push('רטבים: ספייסי מיונז, טריאקי, סויה, גינגר');
+    line.unitPrice = 58;
+    localStorage.setItem(key, JSON.stringify([line]));
+  });
   await page.reload();
-  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('sushiwok:cart:v1')!));
+  const readCart = () => page.evaluate(() => JSON.parse(localStorage.getItem('sushiwok:cart:v1')!));
+  await expect.poll(async () => (await readCart())[0]?.unitPrice).toBe(56);
+  const stored = await readCart();
   expect(stored).toHaveLength(1);
   expect(stored[0].notes).toBe('לחתוך ל-10 יחידות');
   expect(stored[0].customization.removedIngredients).toEqual(['מלפפון']);
+  expect(stored[0].customization).not.toHaveProperty('rollSauces');
   // Header and mobile bar expose different entry buttons; use the header control.
   await page.locator('header').getByRole('button', { name: /עגלה|הזמנה|סל/ }).last().click();
-  await expect(page.getByText('רטבים: ספייסי מיונז, טריאקי, סויה, גינגר, ווסאבי', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'עריכת ספייסי סלמון (8 יח׳)' }).click();
   dialog = page.getByRole('dialog', { name: 'ספייסי סלמון (8 יח׳)', exact: true });
   await expect(dialog.getByRole('checkbox', { name: 'ללא מלפפון' })).toBeChecked();
   await expect(dialog.getByRole('textbox', { name: 'בקשות מיוחדות למנה' })).toHaveValue('לחתוך ל-10 יחידות');
-  await expect(dialog.getByRole('checkbox', { name: 'ווסאבי', exact: true })).toBeChecked();
-  await dialog.getByRole('checkbox', { name: 'ווסאבי', exact: true }).uncheck();
+  await expect(dialog.getByText(/רטבים/)).toHaveCount(0);
   await dialog.getByRole('textbox', { name: 'בקשות מיוחדות למנה' }).fill('בלי חריף');
-  await dialog.getByRole('button', { name: /שמירת השינויים.*₪116/ }).click();
+  await dialog.getByRole('button', { name: /שמירת השינויים.*₪112/ }).click();
   await expect(dialog).toBeHidden();
-  const edited = await page.evaluate(() => JSON.parse(localStorage.getItem('sushiwok:cart:v1')!));
+  const edited = await readCart();
   expect(edited[0].lineId).toBe(stored[0].lineId);
   expect(edited[0].notes).toBe('בלי חריף');
-  expect(edited[0]).toMatchObject({ unitPrice: 58, quantity: 2 });
-  expect(edited[0].customization.rollSauces[0]).toHaveLength(4);
+  expect(edited[0]).toMatchObject({ unitPrice: 56, quantity: 2 });
+  expect(edited[0].customization).not.toHaveProperty('rollSauces');
 });
 
-test('build-your-own roll has a black dialog and sauce pricing', async ({ page }, testInfo) => {
+test('build-your-own roll has a black dialog without sauce selection', async ({ page }, testInfo) => {
+  await expect(page.getByRole('heading', { name: 'מה נכנס לרול שלכם?' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'רוצים לשדרג?' })).toHaveCount(0);
   await page.getByRole('button', { name: 'בחרו רול מאקי והוסיפו להזמנה', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'מאקי (הרכבה אישית)', exact: true });
   await expect(dialog).toHaveCSS('background-color', 'rgb(0, 0, 0)');
   await expect(dialog).toHaveCSS('background-image', 'none');
-  const sauces = dialog.getByRole('group', { name: 'בחירת רטבים' });
-  for (const name of ['ספייסי מיונז', 'טריאקי', 'סויה', 'גינגר']) {
-    await sauces.getByRole('checkbox', { name, exact: true }).check();
-  }
-  await expect(dialog.getByRole('button', { name: /הוסף לסל.*₪28/ })).toBeVisible();
-  await page.screenshot({ path: `/tmp/sushi-build-sauces-${testInfo.project.name}.png` });
+  await expect(dialog.getByText(/רטבים/)).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: /הוסף לסל.*₪26/ })).toBeVisible();
+  await page.screenshot({ path: `/tmp/sushi-build-roll-${testInfo.project.name}.png` });
 });
 
 test('opening artwork, ordering links and the temporary notice on the home page', async ({ page }) => {
@@ -225,12 +225,9 @@ test('promo upgrades reach the server pricing, order summary and WhatsApp messag
   for (const vegetable of ['אבוקדו', 'מלפפון']) {
     await dish.getByRole('checkbox', { name: vegetable, exact: true }).check();
   }
-  const sauces = dish.getByRole('group', { name: 'בחירת רטבים' });
-  for (const sauce of ['ספייסי מיונז', 'טריאקי', 'סויה', 'גינגר']) {
-    await sauces.getByRole('checkbox', { name: sauce, exact: true }).check();
-  }
-  // Base + beef + fish upgrade + red tuna + wrap + panko + one extra sauce.
-  const total = 79 + 15 + 5 + 3 + 12 + 5 + 2;
+  await expect(dish.getByText(/רטבים/)).toHaveCount(0);
+  // Base + beef + fish upgrade + red tuna + wrap + panko.
+  const total = 79 + 15 + 5 + 3 + 12 + 5;
   await dish.getByRole('button', { name: new RegExp(`הוסף לסל.*₪${total}`) }).click();
   await page.locator('header').getByRole('button', { name: 'פתיחת ההזמנה שלי' }).click();
   await page.getByRole('button', { name: 'מעבר לפרטי הזמנה' }).click();
@@ -352,11 +349,8 @@ test('both December additions show the supplied descriptions and can be ordered'
   await expect(tiger.getByText('אבוקדו, מלפפון ובטטה עטופים בסלמון צרוב, טריאקי לימון ובצל ירוק.', { exact: true })).toBeVisible();
   await expect(tiger.getByRole('button', { name: /הוסף לסל.*₪52/ })).toBeEnabled();
   await page.screenshot({ path: `/tmp/sushi-tiger-roll-${testInfo.project.name}.png` });
-  const sauces = tiger.getByRole('group', { name: 'בחירת רטבים' });
-  for (const name of ['ספייסי מיונז', 'טריאקי', 'סויה', 'גינגר']) {
-    await sauces.getByRole('checkbox', { name, exact: true }).check();
-  }
-  await tiger.getByRole('button', { name: /הוסף לסל.*₪54/ }).click();
+  await expect(tiger.getByText(/רטבים/)).toHaveCount(0);
+  await tiger.getByRole('button', { name: /הוסף לסל.*₪52/ }).click();
   await expect(tiger).toBeHidden();
 
   await page.locator('#combos').getByRole('button', { name: `פרטים והתאמה: ${comboName}`, exact: true }).click();
@@ -364,13 +358,13 @@ test('both December additions show the supplied descriptions and can be ordered'
   for (const description of ['8 יח׳ רול סלמון, אבוקדו וקנפיו.', '8 יח׳ רול סלמון בטמפורה ומלפפון.', '8 יח׳ מאקי אבוקדו.']) {
     await expect(combo.getByText(description)).toBeVisible();
   }
-  await expect(combo.getByRole('group', { name: /רטבים לרול/ })).toHaveCount(3);
+  await expect(combo.getByText(/רטבים/)).toHaveCount(0);
   await page.screenshot({ path: `/tmp/sushi-classic-combo-${testInfo.project.name}.png` });
   await combo.getByRole('button', { name: /הוסף לסל.*₪96/ }).click();
   await expect(combo).toBeHidden();
   const items = await page.evaluate(() => JSON.parse(localStorage.getItem('sushiwok:cart:v1')!));
   expect(items).toMatchObject([
-    { productId: 'tiger-roll', name: tigerName, unitPrice: 54, quantity: 1 },
+    { productId: 'tiger-roll', name: tigerName, unitPrice: 52, quantity: 1 },
     { productId: 'classic-combo', name: comboName, unitPrice: 96, quantity: 1 },
   ]);
   await page.locator('header').getByRole('button', { name: /עגלה|הזמנה|סל/ }).last().click();

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, ButtonBase, Chip, Container, Divider, Stack, Typography, alpha } from '@mui/material';
+import { Box, ButtonBase, Container, Divider, Stack, Typography, alpha } from '@mui/material';
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import { buildYourOwn } from '../data/menu';
 import type { RollPrice } from '../data/menu';
@@ -64,30 +64,6 @@ function RollCard({ roll, index, onSelect }: { roll: RollPrice; index: number; o
   );
 }
 
-function ChoiceLine({ label, choices }: { label: string; choices: string[] }) {
-  return (
-    <Stack spacing={1}>
-      <Typography component="h4" sx={{ fontWeight: 700, color: COLORS.white, fontSize: '0.85rem' }}>{label}</Typography>
-      <Stack direction="row" flexWrap="wrap" gap={0.75}>
-        {choices.map((choice) => <Chip key={choice} label={choice} size="small" variant="outlined" sx={{ fontSize: '0.78rem', borderColor: COLORS.surfaceBorder }} />)}
-      </Stack>
-    </Stack>
-  );
-}
-
-function AddonLine({ label, addons }: { label: string; addons: { name: string; price: string }[] }) {
-  return (
-    <Stack spacing={1}>
-      <Typography component="h4" sx={{ fontWeight: 700, color: COLORS.white, fontSize: '0.85rem' }}>{label}</Typography>
-      <Stack direction="row" flexWrap="wrap" gap={0.75}>
-        {addons.map((addon) => <Box key={addon.name} sx={{ px: 1.25, py: 0.6, border: `1px solid ${COLORS.surfaceBorder}`, borderRadius: 999, fontSize: '0.8rem', color: COLORS.textSecondary }}>
-          {addon.name} <Box component="span" sx={{ color: COLORS.red, fontWeight: 700, marginInlineStart: 0.5 }}><bdi dir="ltr">{addon.price}</bdi></Box>
-        </Box>)}
-      </Stack>
-    </Stack>
-  );
-}
-
 export function BuildYourOwnSection() {
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [initialType, setInitialType] = React.useState<string | undefined>(undefined);
@@ -109,24 +85,6 @@ export function BuildYourOwnSection() {
 
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }, gap: { xs: 1.25, sm: 2 } }}>
             {buildYourOwn.rollPrices.map((roll, index) => <RollCard key={roll.type} roll={roll} index={index} onSelect={() => openDialogFor(roll.type)} />)}
-          </Box>
-
-          <Box sx={{ mt: 2.5, p: { xs: 2, md: 2.5 }, border: `1px solid ${COLORS.surfaceBorder}`, borderRadius: '18px', bgcolor: COLORS.surface }}>
-            <Typography component="h3" sx={{ fontSize: '1rem', fontWeight: 800, color: COLORS.white, mb: 0.5 }}>מה נכנס לרול שלכם?</Typography>
-            <Typography sx={{ color: COLORS.textSecondary, fontSize: '0.8rem', mb: 2 }}>בוחרים את המרכיבים לפי הכמות שמופיעה בסוג הרול.</Typography>
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>
-              <ChoiceLine label="תוספות לבחירה" choices={buildYourOwn.vegetables} />
-              <ChoiceLine label="דגים לבחירה" choices={buildYourOwn.fish.map((f) => f.price ? `${f.name} (+₪${f.price})` : f.name)} />
-            </Box>
-            <Divider sx={{ my: 2.25, borderColor: COLORS.surfaceBorder }} />
-            <Stack direction="row" alignItems="baseline" flexWrap="wrap" gap={1} sx={{ mb: 1.5 }}>
-              <Typography component="h3" sx={{ fontSize: '1rem', fontWeight: 800, color: COLORS.white }}>רוצים לשדרג?</Typography>
-              <Typography sx={{ fontSize: '0.78rem', color: COLORS.textSecondary }}>מעטפות וציפויים בתוספת תשלום · לבחירה</Typography>
-            </Stack>
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>
-              <AddonLine label="מעטפות" addons={buildYourOwn.wraps} />
-              <AddonLine label="ציפויים" addons={buildYourOwn.coatings} />
-            </Box>
           </Box>
         </Reveal>
       </Container>
