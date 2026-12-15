@@ -1,12 +1,12 @@
 import React from 'react';
-import { AppBar, Badge, Box, Button, Drawer, IconButton, Stack, Toolbar, Typography, alpha } from '@mui/material';
+import { Badge, Box, Button, Drawer, IconButton, Stack, Typography, alpha } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import PhoneEnabledIcon from '@mui/icons-material/PhoneEnabled';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import ShoppingCartRoundedIcon from '@mui/icons-material/ShoppingCartRounded';
-import { IMAGES, navCategories } from '../data/menu';
+import { navCategories } from '../data/menu';
 import { BUSINESS, buildWhatsAppLink } from '../data/business';
 import { useCart } from '../cart/CartContext';
 import { COLORS } from '../theme';
@@ -20,93 +20,60 @@ const drawerLinks = [
   { href: '/#contact', label: 'יצירת קשר' },
 ];
 
-export function Header() {
+export const headerControlsHeight = { xs: 64, md: 72 };
+
+const actionSx = {
+  pointerEvents: 'auto',
+  color: '#fff',
+  width: 44,
+  height: 44,
+  bgcolor: alpha('#000', 0.68),
+  border: '1px solid rgba(255, 255, 255, 0.24)',
+  '&:hover': { bgcolor: alpha('#000', 0.85) },
+} as const;
+
+export function Header({ overlay }: { overlay: boolean }) {
   const [drawerOpen, setDrawerOpen] = React.useState(false);
   const { totalItems, openCart, storeOpen } = useCart();
 
   return (
     <>
-      <AppBar
-        position="sticky"
-        elevation={0}
+      <Box
         component="header"
         sx={{
-          bgcolor: alpha(COLORS.bg, 0.92),
-          backdropFilter: 'blur(14px)',
-          borderBottom: '1px solid',
-          borderColor: COLORS.surfaceBorder,
+          position: 'sticky',
+          top: 0,
+          zIndex: 25,
+          height: overlay ? 0 : headerControlsHeight,
+          pointerEvents: 'none',
         }}
       >
-        <Toolbar
-          sx={{
-            minHeight: { xs: 80, md: 96 },
-            px: { xs: 1.5, md: 3 },
-            gap: 1,
-            position: 'relative',
-            flexDirection: 'row-reverse',
-            justifyContent: 'space-between',
-          }}
+        <Stack
+          direction="row-reverse"
+          alignItems="center"
+          justifyContent="space-between"
+          sx={{ px: { xs: 1.25, md: 2.5 }, height: headerControlsHeight }}
         >
           <IconButton
             onClick={() => setDrawerOpen(true)}
             aria-label="פתיחת תפריט ניווט"
-            sx={{ color: COLORS.white, width: 44, height: 44 }}
+            aria-expanded={drawerOpen}
+            sx={actionSx}
           >
             <MenuRoundedIcon />
           </IconButton>
 
-          {/* Absolutely centered over the whole header, so it stays visually
-              centered regardless of how wide the icon groups on each side are
-              (they're not symmetric: one icon on the left, two on the right,
-              plus the desktop nav) — a flex-spacer approach can't balance that. */}
-          <Box
-            component={RouterLink}
-            to="/"
-            sx={{
-              position: 'absolute',
-              left: '50%',
-              top: '50%',
-              transform: 'translate(-50%, -50%)',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              textDecoration: 'none',
-            }}
-            aria-label="Sushi Wok Nahariya — לדף הבית"
-          >
-            <Box
-              component="img"
-              src={IMAGES.logo}
-              alt="Sushi Wok Nahariya"
-              sx={{ height: { xs: 56, md: 72 }, width: 'auto', objectFit: 'contain' }}
-            />
-            <Stack alignItems="center" spacing={0} sx={{ mt: 0.15 }}>
-              <Typography sx={{ fontSize: '0.62rem', fontWeight: 800, color: COLORS.white, lineHeight: 1.15 }}>
-                {BUSINESS.kosher}
-              </Typography>
-              <Typography sx={{ fontSize: '0.5rem', color: COLORS.textMuted, lineHeight: 1.15, whiteSpace: 'nowrap' }}>
-                {BUSINESS.kosherAuthority}
-              </Typography>
-            </Stack>
-          </Box>
+          {!overlay && (
+            <Button component={RouterLink} to="/" sx={{ pointerEvents: 'auto', color: COLORS.white, bgcolor: COLORS.bg }}>
+              לדף הבית
+            </Button>
+          )}
 
-          <Stack direction="row" alignItems="center" spacing={1}>
-            <Stack direction="row" spacing={0.5} useFlexGap sx={{ display: { xs: 'none', md: 'flex' } }} component="nav" aria-label="ניווט ראשי">
-              {navCategories.slice(0, 6).map((cat) => (
-                <Button
-                  key={cat.id}
-                  href={`/#${cat.id}`}
-                  sx={{ color: COLORS.white, px: 1.2, fontSize: '0.85rem', fontWeight: 600, '&:hover': { color: COLORS.red, bgcolor: 'transparent' } }}
-                >
-                  {cat.label}
-                </Button>
-              ))}
-            </Stack>
-
+          <Stack direction="row" spacing={1} useFlexGap>
             <IconButton
               onClick={openCart}
               aria-label="פתיחת ההזמנה שלי"
-              sx={{ color: COLORS.white, border: '1px solid', borderColor: COLORS.surfaceBorder, width: 44, height: 44 }}
+              sx={actionSx}
             >
               <Badge badgeContent={totalItems} color="primary" sx={{ '& .MuiBadge-badge': { fontWeight: 700 } }}>
                 <ShoppingCartRoundedIcon fontSize="small" />
@@ -117,13 +84,13 @@ export function Header() {
               component="a"
               href={`tel:${BUSINESS.phone}`}
               aria-label={`התקשרות אל ${BUSINESS.phoneDisplay}`}
-              sx={{ color: COLORS.white, border: '1px solid', borderColor: COLORS.surfaceBorder, width: 44, height: 44 }}
+              sx={actionSx}
             >
               <PhoneEnabledIcon fontSize="small" />
             </IconButton>
           </Stack>
-        </Toolbar>
-      </AppBar>
+        </Stack>
+      </Box>
 
       <Drawer
         anchor="right"

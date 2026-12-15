@@ -54,7 +54,7 @@ const logoUrl = '/logo.png';
 
 export const IMAGES = {
   hero: img('mokpatz123.jpeg'),
-  promo: '/promo-1.jpg',
+  promo: img('wok-and-roll.webp'),
   sushi1: img('sushi1.jpeg'),
   sushi2: img('sushi2.jpeg'),
   sushiCombo: img('sushiCombo.jpeg'),
@@ -517,11 +517,14 @@ export const drinks: MenuCategory = {
 
 export const simpleCategories: MenuCategory[] = [starters, poke, wok, specials, nigiri, kids, sauces, drinks];
 
+export const promotions = { id: 'promotions', title: 'מבצעים', navLabel: 'מבצעים' };
+
 // Single source of truth for category order — every nav surface (main menu,
 // desktop/mobile category nav, category shortcuts, the drawer, and section
 // anchors) is built by mapping over this list, so they can't drift apart.
 // Sushi Box follows specials, and the kids' menu precedes party trays.
 export const navCategories = [
+  { id: promotions.id, label: promotions.navLabel },
   { id: starters.id, label: starters.navLabel },
   { id: poke.id, label: poke.navLabel },
   { id: wok.id, label: wok.navLabel },

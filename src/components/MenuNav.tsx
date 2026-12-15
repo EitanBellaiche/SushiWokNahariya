@@ -1,6 +1,7 @@
 import { Box, alpha } from '@mui/material';
 import { navCategories } from '../data/menu';
 import { COLORS } from '../theme';
+import { headerControlsHeight } from './Header';
 
 type MenuNavProps = {
   activeId: string;
@@ -13,7 +14,7 @@ export function MenuNav({ activeId }: MenuNavProps) {
       aria-label="ניווט בין קטגוריות התפריט"
       sx={{
         position: 'sticky',
-        top: { xs: 80, md: 96 },
+        top: headerControlsHeight,
         zIndex: 15,
         bgcolor: alpha(COLORS.bg, 0.92),
         backdropFilter: 'blur(10px)',

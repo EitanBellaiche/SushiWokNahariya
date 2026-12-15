@@ -77,8 +77,8 @@ describe('December 2026 menu update', () => {
     });
     it('applies the same surcharge inside the promo', () => {
       const c = { wokId: 'pad-thai', protein: 'צמחוני / ללא תוספת' };
-      expect(configureDish('promo-wok-roll', { ...c, roll: { ...defaultRoll('I/O'), fish: 'סלמון', vegetables: ['אבוקדו', 'מלפפון'] } }).unitPrice).toBe(69 + 5);
-      expect(configureDish('promo-wok-roll', { ...c, roll: { ...defaultRoll('I/O'), fish: 'טונה אדומה', vegetables: ['אבוקדו', 'מלפפון'] } }).unitPrice).toBe(69 + 5 + 3);
+      expect(configureDish('promo-wok-roll', { ...c, roll: { ...defaultRoll('I/O'), fish: 'סלמון', vegetables: ['אבוקדו', 'מלפפון'] } }).unitPrice).toBe(79 + 5);
+      expect(configureDish('promo-wok-roll', { ...c, roll: { ...defaultRoll('I/O'), fish: 'טונה אדומה', vegetables: ['אבוקדו', 'מלפפון'] } }).unitPrice).toBe(79 + 5 + 3);
     });
     it('offers tamago and shiitake within the existing limits', () => {
       expect(configureDish('build-I/O', { roll: { ...defaultRoll('I/O'), vegetables: ['טמאגו', 'שיטאקי'] } }).options).toContain('תוספות: טמאגו, שיטאקי');

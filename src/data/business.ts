@@ -28,10 +28,9 @@ export const BUSINESS = {
 };
 
 export const PROMO = {
+  id: 'promo-wok-roll',
   text: 'מוקפץ לבחירה + רול בהרכבה עצמית',
-  priceLabel: '₪ בלבד',
-  price: '69',
-  numericPrice: 69,
+  numericPrice: 79,
 };
 
 /** Shown at the top of every page when set from the admin page. */

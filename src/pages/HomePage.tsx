@@ -1,6 +1,5 @@
 import { Box, Button, Container, Stack, Typography } from '@mui/material';
 import { StoreStatusBanner } from '../components/StoreStatusBanner';
-import { Promo } from '../components/Promo';
 import { MenuNav } from '../components/MenuNav';
 import { CategoryShortcuts } from '../components/CategoryShortcuts';
 import { MenuSection } from '../components/MenuSection';
@@ -12,15 +11,22 @@ import { CompactMenuSection } from '../components/CompactMenuSection';
 import { WhyOrderSection } from '../components/WhyOrderSection';
 import { ImageDisclaimer } from '../components/MenuImage';
 import { useActiveSection } from '../hooks/useActiveSection';
-import { specials, wok, poke, starters, kids, nigiri, combos, sushiBox, buildYourOwn, partyTrays, sauces, drinks, navCategories } from '../data/menu';
+import { specials, wok, poke, starters, kids, nigiri, combos, sushiBox, buildYourOwn, partyTrays, sauces, drinks, promotions, navCategories } from '../data/menu';
 import { COLORS } from '../theme';
+import { BUSINESS, PROMO } from '../data/business';
+import { getDish } from '../dishes/catalog';
+import { headerControlsHeight } from '../components/Header';
 
 const sectionIds = navCategories.map((cat) => cat.id);
+const openingArtwork = '/opening-hero.webp';
 
 // One render function per category id — navCategories (the single source of
 // truth for category order) decides which of these run, and in what order,
 // so the rendered page can never drift from the nav/shortcuts/drawer order.
 const sectionRenderers: Record<string, () => JSX.Element> = {
+  [promotions.id]: () => (
+    <MenuSection key={promotions.id} category={{ ...promotions, items: [getDish(PROMO.id)] }} actionLabel="הוספה לסל" />
+  ),
   [starters.id]: () => <MenuSection key={starters.id} category={starters} />,
   [specials.id]: () => <MenuSection key={specials.id} category={specials} />,
   [buildYourOwn.id]: () => <BuildYourOwnSection key={buildYourOwn.id} />,
@@ -40,40 +46,57 @@ export function HomePage() {
 
   return (
     <Box id="top" component="main">
+      <Box
+        sx={{
+          position: 'relative',
+          overflow: 'hidden',
+          bgcolor: COLORS.bg,
+          '&::before': {
+            content: { xs: 'none', md: '""' },
+            position: 'absolute',
+            inset: '-64px',
+            background: `linear-gradient(180deg, rgba(10, 9, 8, 0.7), rgba(10, 9, 8, 0.86)), url(${openingArtwork}) center 76% / cover`,
+            filter: 'blur(54px)',
+          },
+        }}
+      >
+        <Box
+          component="img"
+          src={openingArtwork}
+          alt="Sushi Wok Nahariya – הסושי הטוב בנהריה"
+          width={1199}
+          height={1312}
+          fetchPriority="high"
+          sx={{
+            position: 'relative',
+            display: 'block',
+            width: { xs: '100%', md: 'auto' },
+            height: { xs: 'auto', md: 'min(62svh, 640px)' },
+            mx: 'auto',
+          }}
+        />
+      </Box>
+
       <StoreStatusBanner />
 
       <Container component="section" aria-labelledby="home-heading" maxWidth="lg" sx={{ py: { xs: 2.5, md: 4 } }}>
-        <Box sx={{
-          display: 'grid', alignItems: 'center', gap: { xs: 2.5, md: 5 },
-          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 2fr) minmax(0, 3fr)' },
-        }}>
-          <Stack spacing={2} sx={{ textAlign: { xs: 'center', md: 'start' }, alignItems: { xs: 'center', md: 'flex-start' } }}>
-            <Typography id="home-heading" component="h1" sx={{ fontSize: { xs: '1.6rem', md: '2.75rem' }, fontWeight: 800, lineHeight: 1.2 }}>
-              סושי ווק נהריה
-            </Typography>
-            <Typography sx={{ color: COLORS.textSecondary, fontSize: { xs: '0.95rem', md: '1.15rem' } }}>
-              סושי ואוכל אסייתי · משלוחים ואיסוף עצמי בנהריה
-            </Typography>
-            <Button variant="contained" size="large" href="#menu-top" sx={{ px: 4, minHeight: 48 }}>
-              לתפריט ולהזמנה
-            </Button>
-          </Stack>
-          <Box
-            component="img"
-            src="/opening-hero.webp"
-            alt="Sushi Wok Nahariya – הסושי הטוב בנהריה"
-            width={1199}
-            height={1312}
-            fetchPriority="high"
-            sx={{ display: 'block', width: '100%', height: 'auto', maxWidth: 540, mx: 'auto', borderRadius: 2, gridRow: { xs: 1, md: 'auto' } }}
-          />
-        </Box>
+        <Stack spacing={1.5} sx={{ textAlign: 'center', alignItems: 'center' }}>
+          <Typography id="home-heading" component="h1" sx={{ fontSize: { xs: '1.6rem', md: '2.25rem' }, fontWeight: 800, lineHeight: 1.2 }}>
+            סושי ווק נהריה
+          </Typography>
+          <Typography sx={{ color: COLORS.textSecondary, fontSize: { xs: '0.9rem', md: '1.1rem' } }}>
+            סושי ואוכל אסייתי · משלוחים ואיסוף עצמי בנהריה
+          </Typography>
+          <Typography sx={{ color: COLORS.textSecondary, fontSize: '0.82rem' }}>{BUSINESS.kosherAuthority}</Typography>
+          <Button variant="contained" size="large" href="#menu-top" sx={{ px: 4, minHeight: 48 }}>
+            לתפריט ולהזמנה
+          </Button>
+        </Stack>
       </Container>
 
-      <Box id="menu-top" sx={{ scrollMarginTop: { xs: '80px', md: '96px' } }}>
+      <Box id="menu-top" sx={{ scrollMarginTop: headerControlsHeight }}>
         <MenuNav activeId={activeId} />
         <CategoryShortcuts />
-        <Promo />
 
         {navCategories.map((cat) => sectionRenderers[cat.id]?.())}
         <ImageDisclaimer sx={{ textAlign: 'center', px: 2.5, pb: 2 }} />

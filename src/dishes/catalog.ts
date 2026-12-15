@@ -52,8 +52,8 @@ function buildDishes(): Dish[] {
     price: `דג ₪${roll.fish} · צמחוני ₪${roll.veggie}`, image: roll.image ?? IMAGES.buildYourOwnHero,
     description: [roll.description, roll.singleChoice ? 'בחרו מרכיב אחד: דג או תוספת' : `דג: 1 דג ועד ${roll.vegCountFish} תוספות. צמחוני: עד ${roll.vegCountVeggie} תוספות.`].filter(Boolean).join('. '),
   })),
-  { id: 'promo-wok-roll', name: PROMO.text, price: `₪${PROMO.numericPrice}`, numericPrice: PROMO.numericPrice,
-    description: 'מוקפץ לבחירה ורול I/O או פוטומאקי בהרכבה עצמית. חלבון, שדרוג לדג, מעטפות וציפויים בתוספת תשלום לפי התפריט.',
+  { id: PROMO.id, name: PROMO.text, price: `₪${PROMO.numericPrice}`, numericPrice: PROMO.numericPrice,
+    description: 'מוקפץ צמחוני לבחירה ורול I/O או פוטומאקי בהרכבה עצמית. אפשר להוסיף למוקפץ עוף, בקר או סלמון בתשלום. דג ברול, מעטפות וציפויים בתוספת תשלום.',
     image: IMAGES.promo, kind: 'promo', rollCount: 1 },
   ];
 }

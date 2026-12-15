@@ -82,8 +82,10 @@ describe('dish configuration and cart persistence', () => {
   });
   it('keeps the existing promo price and upgrade rules', () => {
     const c = { wokId: 'pad-thai', protein: 'צמחוני / ללא תוספת', roll: { ...defaultRoll('I/O', 'veggie'), vegetables: ['אבוקדו', 'מלפפון', 'בטטה'] } };
-    expect(configureDish('promo-wok-roll', c).unitPrice).toBe(69);
-    expect(configureDish('promo-wok-roll', { ...c, protein: 'בקר', roll: { ...defaultRoll('I/O'), vegetables: ['אבוקדו', 'מלפפון'], wrap: 'טונה', coating: 'טיגון פנקו' } }).unitPrice).toBe(106);
+    expect(configureDish('promo-wok-roll', c).unitPrice).toBe(79);
+    const beforePriceChange = { ...configuredLine('promo-wok-roll', c, 1), lineId: 'promo', unitPrice: 69 };
+    expect(restoreCart(JSON.stringify([beforePriceChange]))[0].unitPrice).toBe(79);
+    expect(configureDish('promo-wok-roll', { ...c, protein: 'בקר', roll: { ...defaultRoll('I/O'), vegetables: ['אבוקדו', 'מלפפון'], wrap: 'טונה', coating: 'טיגון פנקו' } }).unitPrice).toBe(116);
     expect(() => configureDish('promo-wok-roll', { ...c, roll: { ...c.roll, vegetables: ['אבוקדו'] } })).toThrow();
     expect(() => configureDish('promo-wok-roll', { ...c, roll: { ...c.roll, type: 'מאקי' } })).toThrow();
   });

@@ -10,6 +10,7 @@ import { useDishDetails } from '../dishes/DishDetailsContext';
 
 type MenuSectionProps = {
   category: MenuCategory;
+  actionLabel?: string;
 };
 
 export function SectionHeading({
@@ -49,13 +50,13 @@ export function SectionHeading({
   );
 }
 
-export function MenuRow({ item }: { item: MenuItem }) {
+export function MenuRow({ item, actionLabel = 'פרטים והתאמה' }: { item: MenuItem; actionLabel?: string }) {
   const openDish = useDishDetails();
   // The aria-label replaces the row's content for screen readers, so price and description are re-attached here.
   const infoId = React.useId();
   const describedBy = item.description ? `${infoId}-price ${infoId}-description` : `${infoId}-price`;
   return (
-    <ButtonBase component="div" role="button" tabIndex={0} onClick={() => openDish(item.id)} aria-label={`פרטים והתאמה: ${item.name}`} aria-describedby={describedBy} aria-haspopup="dialog"
+    <ButtonBase component="div" role="button" tabIndex={0} onClick={() => openDish(item.id)} aria-label={`${actionLabel}: ${item.name}`} aria-describedby={describedBy} aria-haspopup="dialog"
       sx={{ width: '100%', textAlign: 'start', display: 'flex', alignItems: 'center', gap: 1.5, py: 1.5, borderRadius: 2,
         '&:hover': { bgcolor: alpha(COLORS.red, 0.04) }, '&.Mui-focusVisible': { outline: `2px solid ${COLORS.white}`, outlineOffset: 2 } }}>
       <MenuImage src={item.image} alt={`${item.name} – ${BUSINESS.nameHe}`} size={72} />
@@ -66,14 +67,14 @@ export function MenuRow({ item }: { item: MenuItem }) {
         </Stack>
         {item.description && <Typography id={`${infoId}-description`} sx={{ mt: 0.3, fontSize: '0.8rem', color: COLORS.textSecondary, lineHeight: 1.5, whiteSpace: 'pre-line' }}>{item.description}</Typography>}
         <Stack direction="row" alignItems="center" gap={0.5} sx={{ mt: 1, color: COLORS.red }}>
-          <AddRoundedIcon fontSize="small" /><Typography sx={{ fontSize: '0.8rem', fontWeight: 700 }}>פרטים והתאמה</Typography>
+          <AddRoundedIcon fontSize="small" /><Typography sx={{ fontSize: '0.8rem', fontWeight: 700 }}>{actionLabel}</Typography>
         </Stack>
       </Box>
     </ButtonBase>
   );
 }
 
-export function MenuRowList({ category }: { category: MenuCategory }) {
+export function MenuRowList({ category, actionLabel }: MenuSectionProps) {
   return (
     <Box
       sx={{
@@ -86,7 +87,7 @@ export function MenuRowList({ category }: { category: MenuCategory }) {
     >
       {category.items.map((item, index) => (
         <Box key={item.id}>
-          <MenuRow item={item} />
+          <MenuRow item={item} actionLabel={actionLabel} />
           {index < category.items.length - 1 && <Divider sx={{ borderColor: COLORS.surfaceBorder }} />}
         </Box>
       ))}
@@ -94,7 +95,7 @@ export function MenuRowList({ category }: { category: MenuCategory }) {
   );
 }
 
-export function MenuSection({ category }: MenuSectionProps) {
+export function MenuSection({ category, actionLabel }: MenuSectionProps) {
   return (
     <Box
       component="section"
@@ -105,7 +106,7 @@ export function MenuSection({ category }: MenuSectionProps) {
       <Container maxWidth="lg" disableGutters sx={{ px: { xs: 2.5, md: 3 } }}>
         <Reveal>
           <SectionHeading id={`${category.id}-heading`} title={category.title} subtitle={category.subtitle} note={category.note} />
-          <MenuRowList category={category} />
+          <MenuRowList category={category} actionLabel={actionLabel} />
         </Reveal>
       </Container>
     </Box>

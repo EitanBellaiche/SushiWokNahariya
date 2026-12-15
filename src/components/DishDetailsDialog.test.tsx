@@ -12,7 +12,7 @@ import { MenuRow } from './MenuSection';
 import { CartDrawer } from './CartDrawer';
 import { getDish } from '../dishes/catalog';
 import { prepareOrder } from '../../server/orders';
-import { PromoBundleDialog } from './PromoBundleDialog';
+import { DishDetailsDialog } from './DishDetailsDialog';
 import { SushiBoxPickerDialog } from './SushiBoxPickerDialog';
 import { BuildYourOwnDialog } from './BuildYourOwnDialog';
 
@@ -204,7 +204,7 @@ describe('dish dialog and checkout UI', () => {
     expect(localStorage.getItem('sushiwok:confirmationOpen:v1')).toBeNull();
   });
   it.each(['roll', 'box', 'promo'])('preserves the %s configurator and supports notes', async (kind) => {
-    harness(kind === 'roll' ? <BuildYourOwnDialog open onClose={() => {}} initialType="מאקי" /> : kind === 'box' ? <SushiBoxPickerDialog open onClose={() => {}} /> : <PromoBundleDialog open onClose={() => {}} />);
+    harness(kind === 'roll' ? <BuildYourOwnDialog open onClose={() => {}} initialType="מאקי" /> : kind === 'box' ? <SushiBoxPickerDialog open onClose={() => {}} /> : <DishDetailsDialog open onClose={() => {}} productId="promo-wok-roll" />);
     const user = userEvent.setup();
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByRole('textbox', { name: 'בקשות מיוחדות למנה' })).toBeTruthy();
@@ -220,9 +220,10 @@ describe('dish dialog and checkout UI', () => {
       expect((within(dialog).getAllByRole('checkbox')[5] as HTMLInputElement).disabled).toBe(true);
       expect(screen.getByRole('button', { name: /הוסף לסל.*₪249/ })).toBeTruthy();
     } else {
-      expect(within(dialog).getByRole('combobox', { name: 'תוספת חלבון' }).textContent).toContain('צמחוני');
+      expect(within(dialog).getByRole('combobox', { name: 'תוספת למוקפץ' }).textContent).toContain('צמחוני');
+      expect(within(dialog).getByText(/אפשר להוסיף למוקפץ עוף, בקר או סלמון בתשלום/)).toBeTruthy();
       expect(within(dialog).getByRole('combobox', { name: 'סוג רול' }).textContent).toContain('I/O');
-      expect(screen.getByRole('button', { name: /הוסף לסל.*₪69/ })).toBeTruthy();
+      expect(screen.getByRole('button', { name: /הוסף לסל.*₪79/ })).toBeTruthy();
     }
   });
 });

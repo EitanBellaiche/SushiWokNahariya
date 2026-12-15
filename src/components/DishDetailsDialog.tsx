@@ -102,7 +102,7 @@ export function DishDetailsDialog({ open, onClose, productId, line }: {
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 3, pt: 1 }}>
           <Stack spacing={2} sx={{ alignSelf: 'start' }}>
             {dish.image && <Box>
-              <MenuImage src={dish.image} alt={dish.name} aspectRatio={dish.kind === 'promo' ? '823 / 755' : '4 / 3'} rounded={3} fit={[...drinks.items, ...sauces.items].some((item) => item.id === dish.id) ? 'contain' : 'cover'} eager />
+              <MenuImage src={dish.image} alt={dish.name} aspectRatio="4 / 3" rounded={3} fit={[...drinks.items, ...sauces.items].some((item) => item.id === dish.id) ? 'contain' : 'cover'} eager />
             </Box>}
             <Typography sx={{ fontWeight: 800, fontSize: '1.45rem', color: COLORS.red }}>{dish.price}</Typography>
             <Typography id={descriptionId} sx={{ whiteSpace: 'pre-line', color: COLORS.textSecondary, lineHeight: 1.8 }}>{dish.description ?? 'פרטי המנה בהתאם לתפריט המסעדה.'}</Typography>
@@ -114,7 +114,7 @@ export function DishDetailsDialog({ open, onClose, productId, line }: {
           <Stack spacing={2.5}>
             {dish.kind === 'promo' && <>
               {select('בחירת מוקפץ', 'wokId', wok.items.map((w) => ({ name: w.name, value: w.id })))}
-              {select('תוספת חלבון', 'protein', WOK_PROTEIN_CHOICES)}
+              {select('תוספת למוקפץ', 'protein', WOK_PROTEIN_CHOICES)}
             </>}
             {(dish.kind === 'roll' || dish.kind === 'promo') && selection.roll && <RollChoices value={selection.roll} promo={dish.kind === 'promo'}
               onChange={(roll) => patch({ roll })} onTypeChange={dish.kind === 'roll' ? (type) => setActiveId(`build-${type}`) : undefined} />}

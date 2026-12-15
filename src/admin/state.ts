@@ -9,7 +9,7 @@
  * same effective menu. The server calls it synchronously right before pricing
  * an order, so concurrent requests cannot interleave between apply and use.
  */
-import { buildYourOwn, combos, partyTrays, simpleCategories, sushiBox } from '../data/menu';
+import { buildYourOwn, combos, IMAGES, partyTrays, simpleCategories, sushiBox } from '../data/menu';
 import type { ComboItem, MenuAddon, MenuItem, RollPrice } from '../data/menu';
 import { BUSINESS, PROMO, SITE_NOTICE } from '../data/business';
 import { DEFAULT_WEEK, SCHEDULE } from '../data/hours';
@@ -138,7 +138,7 @@ export function adminCatalog(): AdminGroup[] {
     { id: partyTrays.id, title: partyTrays.title, dishes: pristine.trays.map((item) => toAdminDish(item)) },
     { id: 'specials-other', title: 'Sushi Box ומבצע', dishes: [
       { id: sushiBox.id, name: sushiBox.title, description: sushiBox.description, price: pristine.sushiBoxPrice, image: sushiBox.image, options: [], requiredOptionGroups: [], hideable: false },
-      { id: 'promo-wok-roll', name: PROMO.text, description: '', price: pristine.promoPrice, options: [], requiredOptionGroups: [], hideable: false },
+      { id: PROMO.id, name: PROMO.text, description: '', price: pristine.promoPrice, image: IMAGES.promo, options: [], requiredOptionGroups: [], hideable: false },
     ] },
   ];
 }
@@ -209,7 +209,9 @@ export function validateAdminState(input: unknown, lenient = false): AdminState 
       if (!dish.hideable) fail(`לא ניתן להסתיר את ${dish.name}`);
       override.hidden = true;
     }
-    if (raw.price !== undefined && raw.price !== dish.price) override.price = money(raw.price, `מחיר ${dish.name}`);
+    // An explicit override at the former bundle price must not mask the new default in stored state.
+    const obsoletePromoPrice = lenient && id === PROMO.id && raw.price === 69;
+    if (!obsoletePromoPrice && raw.price !== undefined && raw.price !== dish.price) override.price = money(raw.price, `מחיר ${dish.name}`);
     if (raw.name !== undefined) {
       const name = str(raw.name, 120, 'שם המנה', true);
       if (name !== dish.name) override.name = name;
@@ -337,9 +339,7 @@ export function applyAdminState(state: AdminState) {
   const boxPrice = state.items[sushiBox.id]?.price ?? pristine.sushiBoxPrice;
   sushiBox.numericPrice = boxPrice;
   sushiBox.price = `₪${boxPrice}`;
-  const promoPrice = state.items['promo-wok-roll']?.price ?? pristine.promoPrice;
-  PROMO.numericPrice = promoPrice;
-  PROMO.price = String(promoPrice);
+  PROMO.numericPrice = state.items[PROMO.id]?.price ?? pristine.promoPrice;
 
   replaceAll<RollPrice>(buildYourOwn.rollPrices, pristine.rolls.filter((roll) => !state.rolls[roll.type]?.hidden).map((roll) => ({
     ...roll, fish: state.rolls[roll.type]?.fish ?? roll.fish, veggie: state.rolls[roll.type]?.veggie ?? roll.veggie,

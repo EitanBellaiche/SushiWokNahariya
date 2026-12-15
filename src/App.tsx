@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box, CssBaseline, ThemeProvider } from '@mui/material';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useMatch } from 'react-router-dom';
 import { theme, COLORS } from './theme';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
@@ -28,6 +28,7 @@ function skipToMainContent(event: React.MouseEvent) {
 }
 
 function AppShell() {
+  const isHomePage = Boolean(useMatch('/'));
   useScrollToTopOnNavigate();
 
   return (
@@ -55,7 +56,7 @@ function AppShell() {
       </Box>
 
       <SiteNotice />
-      <Header />
+      <Header overlay={isHomePage} />
 
       <Box id="main-content" tabIndex={-1} sx={{ '&:focus, &:focus-visible': { outline: 'none' } }}>
       <Routes>

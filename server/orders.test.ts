@@ -144,10 +144,26 @@ describe('server price validation and the restaurant order', () => {
       configuredLine('promo-wok-roll', { wokId: 'fried-rice', protein: 'עוף', roll: { ...defaultRoll('I/O', 'veggie'), vegetables: ['אבוקדו', 'מלפפון', 'בטטה'] } }, 1, 'מבצע'),
       configuredLine('kids-schnitzel', { drink: 'ענבים', side: 'צ׳יפס' }, 1),
     ].map((item, index) => ({ ...item, lineId: `l-${index}` }));
-    const order = prepareOrder({ ...payload(), items: lines, expectedSubtotal: 428 }, openTime);
-    expect(order.items.map((item) => item.unitPrice)).toEqual([54, 249, 79, 46]);
+    const order = prepareOrder({ ...payload(), items: lines, expectedSubtotal: 438 }, openTime);
+    expect(order.items.map((item) => item.unitPrice)).toEqual([54, 249, 89, 46]);
     expect(order.items[0].customization?.roll?.wrap).toBe('סלמון נא');
     expect(order.items[2].notes).toBe('מבצע');
+  });
+  it('validates the updated bundle subtotal and WhatsApp amount for pickup', () => {
+    const requested = {
+      ...payload(),
+      customer: { ...payload().customer, fulfillment: 'pickup' },
+      items: [{ productId: 'promo-wok-roll', lineId: 'promo', quantity: 1, unitPrice: 69, customization: {
+        wokId: 'pad-thai', protein: 'צמחוני / ללא תוספת',
+        roll: { ...defaultRoll('I/O', 'veggie'), vegetables: ['אבוקדו', 'מלפפון', 'בטטה'] },
+      } }],
+    };
+    expect(() => prepareOrder({ ...requested, expectedSubtotal: 69 }, openTime)).toThrow('מחיר ההזמנה השתנה');
+    const order = prepareOrder({ ...requested, expectedSubtotal: 79 }, openTime);
+    expect(order.total).toBe(79);
+    const message = new URL(buildOrderWhatsAppLink(order)).searchParams.get('text');
+    expect(message).toContain('*מחיר: ₪79*');
+    expect(message).toContain('*סה״כ לתשלום: ₪79*');
   });
   it('prices the new menu options on the server from the catalog, ignoring client prices', () => {
     const lines = [

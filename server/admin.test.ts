@@ -8,10 +8,11 @@ import { FileStorage } from './state/fileStorage';
 import { localStore } from './state/store';
 import { hashPassword, verifyPassword } from './state/passwords';
 import { handleRequest } from './handler';
-import { applyAdminState, defaultAdminState, validateAdminState } from '../src/admin/state';
+import { applyAdminState, defaultAdminState, resolveStoredState, validateAdminState } from '../src/admin/state';
 import type { AdminState } from '../src/admin/state';
 import { configuredLine } from '../src/dishes/configuration';
 import { buildOrderWhatsAppLink } from '../src/cart/whatsapp';
+import { getDish } from '../src/dishes/catalog';
 
 const PASSWORD = 'correct horse battery staple';
 let passwordHash = '';
@@ -29,6 +30,17 @@ afterEach(() => {
 });
 
 const commit = (core: StateCore, requestId: string, fingerprint = 'fp') => core.handle({ op: 'commitOrder', requestId, fingerprint });
+
+it('uses the new promo price when stored admin settings contain the former base price', () => {
+  const state = defaultAdminState();
+  state.items = { 'promo-wok-roll': { price: 69 }, kimchi: { price: 21 } };
+  applyAdminState(resolveStoredState(state));
+  expect(getDish('promo-wok-roll').numericPrice).toBe(79);
+  expect(getDish('kimchi').numericPrice).toBe(21);
+  state.items['promo-wok-roll'].price = 85;
+  applyAdminState(resolveStoredState(state));
+  expect(getDish('promo-wok-roll').numericPrice).toBe(85);
+});
 
 describe('sequential order numbers (state core)', () => {
   it('formats numbers as 001 … 999, then 1000', () => {

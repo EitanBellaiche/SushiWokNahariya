@@ -2,6 +2,7 @@ import { Box, Container, Typography, alpha } from '@mui/material';
 import {
   IMAGES,
   navCategories,
+  promotions,
   specials,
   wok,
   poke,
@@ -23,6 +24,7 @@ type Shortcut = { id: string; label: string; image?: string };
 // (the single source of truth for category order across the whole site), so
 // this can never drift out of sync with the main nav / drawer / anchors.
 const shortcutMeta: Record<string, { image?: string }> = {
+  [promotions.id]: { image: IMAGES.promo },
   [starters.id]: { image: IMAGES.startersHero },
   [specials.id]: { image: IMAGES.specialsHero },
   [buildYourOwn.id]: { image: IMAGES.buildYourOwnHero },
