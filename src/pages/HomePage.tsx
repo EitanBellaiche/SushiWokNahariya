@@ -1,4 +1,4 @@
-import { Box, Container, Typography } from '@mui/material';
+import { Box, Button, Container, Stack, Typography } from '@mui/material';
 import { StoreStatusBanner } from '../components/StoreStatusBanner';
 import { Promo } from '../components/Promo';
 import { MenuNav } from '../components/MenuNav';
@@ -40,30 +40,40 @@ export function HomePage() {
 
   return (
     <Box id="top" component="main">
-      <Box component="section" sx={{ px: { xs: 2.5, md: 3 }, pt: { xs: 2.5, md: 3.5 } }}>
-        <Container maxWidth="lg" disableGutters>
-          <Typography
-            component="h1"
-            sx={{
-              textAlign: 'center',
-              fontSize: { xs: '1.5rem', md: '2rem' },
-              fontWeight: 800,
-              color: COLORS.white,
-              lineHeight: 1.25,
-            }}
-          >
-            סושי ווק נהריה | סושי, אוכל אסייתי ומשלוחים בנהריה
-          </Typography>
-        </Container>
-      </Box>
-
       <StoreStatusBanner />
 
-      <Promo />
+      <Container component="section" aria-labelledby="home-heading" maxWidth="lg" sx={{ py: { xs: 2.5, md: 4 } }}>
+        <Box sx={{
+          display: 'grid', alignItems: 'center', gap: { xs: 2.5, md: 5 },
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 2fr) minmax(0, 3fr)' },
+        }}>
+          <Stack spacing={2} sx={{ textAlign: { xs: 'center', md: 'start' }, alignItems: { xs: 'center', md: 'flex-start' } }}>
+            <Typography id="home-heading" component="h1" sx={{ fontSize: { xs: '1.6rem', md: '2.75rem' }, fontWeight: 800, lineHeight: 1.2 }}>
+              סושי ווק נהריה
+            </Typography>
+            <Typography sx={{ color: COLORS.textSecondary, fontSize: { xs: '0.95rem', md: '1.15rem' } }}>
+              סושי ואוכל אסייתי · משלוחים ואיסוף עצמי בנהריה
+            </Typography>
+            <Button variant="contained" size="large" href="#menu-top" sx={{ px: 4, minHeight: 48 }}>
+              לתפריט ולהזמנה
+            </Button>
+          </Stack>
+          <Box
+            component="img"
+            src="/opening-hero.webp"
+            alt="Sushi Wok Nahariya – הסושי הטוב בנהריה"
+            width={1199}
+            height={1312}
+            fetchPriority="high"
+            sx={{ display: 'block', width: '100%', height: 'auto', maxWidth: 540, mx: 'auto', borderRadius: 2, gridRow: { xs: 1, md: 'auto' } }}
+          />
+        </Box>
+      </Container>
 
       <Box id="menu-top" sx={{ scrollMarginTop: { xs: '80px', md: '96px' } }}>
         <MenuNav activeId={activeId} />
         <CategoryShortcuts />
+        <Promo />
 
         {navCategories.map((cat) => sectionRenderers[cat.id]?.())}
         <ImageDisclaimer sx={{ textAlign: 'center', px: 2.5, pb: 2 }} />

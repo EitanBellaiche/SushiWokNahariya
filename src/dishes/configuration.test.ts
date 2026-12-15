@@ -87,6 +87,15 @@ describe('dish configuration and cart persistence', () => {
     expect(() => configureDish('promo-wok-roll', { ...c, roll: { ...c.roll, vegetables: ['אבוקדו'] } })).toThrow();
     expect(() => configureDish('promo-wok-roll', { ...c, roll: { ...c.roll, type: 'מאקי' } })).toThrow();
   });
+  it('rejects a third vegetable in a sushi sandwich with fish and allows it in the veggie version', () => {
+    const type = 'סנדוויץ׳ סושי';
+    const productId = `build-${type}`;
+    const vegetables = ['אבוקדו', 'מלפפון', 'בטטה'];
+    const fish = { ...defaultRoll(type), vegetables: vegetables.slice(0, 2) };
+    expect(configureDish(productId, { roll: fish }).unitPrice).toBe(47);
+    expect(() => configureDish(productId, { roll: { ...fish, vegetables } })).toThrow('נבחרו יותר מדי תוספות');
+    expect(configureDish(productId, { roll: { ...defaultRoll(type, 'veggie'), vegetables } }).unitPrice).toBe(42);
+  });
   it.each([0, -1, 1.5, 100, NaN, Infinity])('rejects invalid quantity %s', (quantity) => {
     expect(() => configuredLine('water', {}, quantity)).toThrow();
   });

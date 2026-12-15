@@ -404,7 +404,7 @@ export const buildYourOwn = {
   rollPrices: [
     { type: 'I/O', description: 'אינסייד אאוט · אורז מבחוץ', image: IMAGES.buildIo, fish: 44, veggie: 39, vegCountFish: 2, vegCountVeggie: 3 },
     { type: 'פוטומאקי', description: 'רול עבה עם אצה מבחוץ', image: IMAGES.buildFutomaki, fish: 47, veggie: 43, vegCountFish: 3, vegCountVeggie: 4 },
-    { type: 'סנדוויץ׳ סושי', description: 'משולשי סושי בשכבות אורז', image: IMAGES.buildSushiSandwich, fish: 47, veggie: 42, vegCountFish: 3, vegCountVeggie: 3 },
+    { type: 'סנדוויץ׳ סושי', description: 'משולשי סושי בשכבות אורז', image: IMAGES.buildSushiSandwich, fish: 47, veggie: 42, vegCountFish: 2, vegCountVeggie: 3 },
     { type: 'מאקי', description: 'רול דק עם מרכיב אחד לבחירה', image: IMAGES.buildMaki, fish: 26, veggie: 23, singleChoice: true },
   ] as RollPrice[],
   /** Fillings ("תוספות" in the UI); the key keeps its original name so saved carts stay valid. */

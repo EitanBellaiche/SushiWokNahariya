@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Button, ButtonBase, Container, IconButton, alpha } from '@mui/material';
+import { Box, Button, ButtonBase, Container, IconButton, Stack, Typography, alpha } from '@mui/material';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import PauseRoundedIcon from '@mui/icons-material/PauseRounded';
 import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
@@ -43,98 +43,81 @@ export function Promo() {
         <Reveal>
           <Box
             sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'minmax(0, 1fr) minmax(0, 380px)' },
+              alignItems: 'center',
               overflow: 'hidden',
-              borderRadius: 0,
-              maxWidth: { xs: '100%', md: 760 },
-              mx: { xs: 0, md: 'auto' },
-              bgcolor: COLORS.bg,
+              borderRadius: 2,
+              border: `1px solid ${COLORS.surfaceBorder}`,
+              maxWidth: 860,
+              mx: 'auto',
+              bgcolor: COLORS.surface,
             }}
           >
-            <Box sx={{ position: 'relative' }}>
-            <ButtonBase onClick={() => setDialogOpen(true)} aria-label={`פרטי המבצע: ${PROMO.text}, ${PROMO.price} ${PROMO.priceLabel}`} aria-haspopup="dialog" sx={{ display: 'block', width: '100%', position: 'relative', aspectRatio: PROMO_IMAGE_ASPECT }}>
-              {PROMO_IMAGES.map((src, i) => (
-                <Box
-                  key={src}
-                  component="img"
-                  src={src}
-                  alt=""
-                  aria-hidden="true"
-                  loading={i === 0 ? 'eager' : 'lazy'}
-                  sx={{
-                    position: 'absolute',
-                    inset: 0,
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                    display: 'block',
-                    opacity: i === activeIndex ? 1 : 0,
-                    transition: 'opacity 0.8s ease',
-                  }}
-                />
-              ))}
-
-              {/* Soft vignette so the artwork dissolves into the page background
-                  instead of showing a hard rectangular edge. */}
-              <Box
-                aria-hidden="true"
-                className="a11y-keep-background"
-                sx={{
-                  position: 'absolute',
-                  inset: 0,
-                  pointerEvents: 'none',
-                  boxShadow: `inset 0 0 18px 0px ${alpha(COLORS.bg, 0.55)}`,
-                }}
-              />
-
-              {/* Real, accessible copy of the offer for screen readers and search engines —
-                  the visible design is the promo images; this never renders on screen. */}
-              <Box
-                sx={{
-                  position: 'absolute',
-                  width: 1,
-                  height: 1,
-                  overflow: 'hidden',
-                  clip: 'rect(0 0 0 0)',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                <h2 id="promo-heading">{PROMO.title}</h2>
-                <p>{PROMO.text}</p>
-                <p>
-                  {PROMO.price} {PROMO.priceLabel}
-                </p>
-              </Box>
-            </ButtonBase>
-
-            {!prefs.stopMotion && (
-              <IconButton
-                onClick={() => setUserPaused(!userPaused)}
-                aria-label={paused ? 'הפעלת החלפת תמונות המבצע' : 'עצירת החלפת תמונות המבצע'}
-                sx={{ position: 'absolute', top: 8, left: 8, width: 44, height: 44, color: COLORS.white, bgcolor: alpha(COLORS.bg, 0.75), '&:hover': { bgcolor: COLORS.bg } }}
-              >
-                {paused ? <PlayArrowRoundedIcon /> : <PauseRoundedIcon />}
-              </IconButton>
-            )}
-            </Box>
-
-            {/* Real, visible ordering button — the promo images don't have a clickable CTA */}
-            <Box sx={{ p: { xs: 1.75, md: 2.25 } }}>
+            <Stack spacing={1.5} sx={{ p: { xs: 2.5, md: 4 }, alignItems: 'flex-start' }}>
+              <Typography component="h2" id="promo-heading" sx={{ fontSize: '1.4rem', fontWeight: 800 }}>
+                מבצעים
+              </Typography>
+              <Typography sx={{ color: COLORS.white, fontSize: { xs: '1.05rem', md: '1.25rem' }, fontWeight: 700 }}>
+                {PROMO.text} · <Box component="span" sx={{ whiteSpace: 'nowrap' }}>{PROMO.price} ₪</Box>
+              </Typography>
               <Button
                 variant="contained"
-                color="primary"
-                fullWidth
                 size="large"
                 startIcon={<AddRoundedIcon />}
                 onClick={() => setDialogOpen(true)}
-                sx={{
-                  py: 1.3,
-                  fontSize: '1rem',
-                  boxShadow: `0 14px 30px ${alpha(COLORS.red, 0.35)}`,
-                  '& .MuiButton-startIcon': { ml: 1, mr: 0 },
-                }}
+                aria-haspopup="dialog"
+                sx={{ minHeight: 48, '& .MuiButton-startIcon': { ml: 1, mr: 0 } }}
               >
                 להזמנת המבצע
               </Button>
+            </Stack>
+            <Box sx={{ position: 'relative' }}>
+              <ButtonBase onClick={() => setDialogOpen(true)} aria-label={`פרטי המבצע: ${PROMO.text}, ${PROMO.price} ${PROMO.priceLabel}`} aria-haspopup="dialog" sx={{ display: 'block', width: '100%', position: 'relative', aspectRatio: PROMO_IMAGE_ASPECT }}>
+                {PROMO_IMAGES.map((src, i) => (
+                  <Box
+                    key={src}
+                    component="img"
+                    src={src}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    sx={{
+                      position: 'absolute',
+                      inset: 0,
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      display: 'block',
+                      opacity: i === activeIndex ? 1 : 0,
+                      transition: 'opacity 0.8s ease',
+                    }}
+                  />
+                ))}
+
+                {/* Soft vignette so the artwork dissolves into the page background
+                    instead of showing a hard rectangular edge. */}
+                <Box
+                  aria-hidden="true"
+                  className="a11y-keep-background"
+                  sx={{
+                    position: 'absolute',
+                    inset: 0,
+                    pointerEvents: 'none',
+                    boxShadow: `inset 0 0 18px 0px ${alpha(COLORS.bg, 0.55)}`,
+                  }}
+                />
+              </ButtonBase>
+
+              {!prefs.stopMotion && (
+                <IconButton
+                  onClick={() => setUserPaused(!userPaused)}
+                  aria-label={paused ? 'הפעלת החלפת תמונות המבצע' : 'עצירת החלפת תמונות המבצע'}
+                  sx={{ position: 'absolute', top: 8, left: 8, width: 44, height: 44, color: COLORS.white, bgcolor: alpha(COLORS.bg, 0.75), '&:hover': { bgcolor: COLORS.bg } }}
+                >
+                  {paused ? <PlayArrowRoundedIcon /> : <PauseRoundedIcon />}
+                </IconButton>
+              )}
             </Box>
           </Box>
         </Reveal>

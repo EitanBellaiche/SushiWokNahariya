@@ -28,7 +28,6 @@ export const BUSINESS = {
 };
 
 export const PROMO = {
-  title: 'מבצע!',
   text: 'מוקפץ לבחירה + רול בהרכבה עצמית',
   priceLabel: '₪ בלבד',
   price: '69',

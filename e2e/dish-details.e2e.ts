@@ -97,6 +97,47 @@ test('build-your-own roll has a black dialog and sauce pricing', async ({ page }
   await page.screenshot({ path: `/tmp/sushi-build-sauces-${testInfo.project.name}.png` });
 });
 
+test('opening artwork, ordering links and the temporary notice on the home page', async ({ page }) => {
+  const notice = page.getByText('מתחדשים בשבילכם! ב־01.01.2027 עוברים לסניף החדש שלנו – הרצל 65, נהריה.', { exact: true });
+  await expect(notice).toBeVisible();
+  const artwork = page.getByRole('img', { name: 'Sushi Wok Nahariya – הסושי הטוב בנהריה' });
+  await expect.poll(() => artwork.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBe(1199);
+  const orderLink = page.getByRole('link', { name: 'לתפריט ולהזמנה' });
+  await orderLink.click();
+  await expect(page).toHaveURL(/#menu-top$/);
+
+  const promo = page.getByRole('region', { name: 'מבצעים', exact: true });
+  const shortcuts = page.getByRole('navigation', { name: 'קיצורי דרך לקטגוריות' });
+  expect((await promo.boundingBox())!.y).toBeGreaterThan((await shortcuts.boundingBox())!.y);
+  await promo.getByRole('button', { name: 'להזמנת המבצע', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'מוקפץ לבחירה + רול בהרכבה עצמית' });
+  for (const name of ['אבוקדו', 'מלפפון', 'בטטה']) {
+    await dialog.getByRole('checkbox', { name, exact: true }).check();
+  }
+  await dialog.getByRole('button', { name: /הוסף לסל.*₪69/ }).click();
+  await expect(dialog).toBeHidden();
+
+  // Midnight in Israel at the end of opening day.
+  await page.clock.setFixedTime(new Date('2027-01-01T21:59:59Z'));
+  await page.reload();
+  await expect(notice).toBeVisible();
+  await page.clock.setFixedTime(new Date('2027-01-01T22:00:00Z'));
+  await page.reload();
+  await expect(notice).toHaveCount(0);
+  await expect(promo.getByRole('button', { name: 'להזמנת המבצע', exact: true })).toBeVisible();
+});
+
+test('a fish sushi sandwich allows two vegetables and disables a third', async ({ page }) => {
+  await page.getByRole('button', { name: 'בחרו רול סנדוויץ׳ סושי והוסיפו להזמנה', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'סנדוויץ׳ סושי (הרכבה אישית)', exact: true });
+  const vegetables = dialog.getByRole('group', { name: 'בחרו עד 2 תוספות (לפחות אחת)' });
+  await vegetables.getByRole('checkbox', { name: 'אבוקדו', exact: true }).check();
+  await vegetables.getByRole('checkbox', { name: 'מלפפון', exact: true }).check();
+  await expect(vegetables.getByRole('checkbox', { name: 'בטטה', exact: true })).toBeDisabled();
+  await dialog.getByRole('button', { name: /הוסף לסל.*₪47/ }).click();
+  await expect(dialog).toBeHidden();
+});
+
 test('closed-store browsing keeps ordering blocked', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-06T10:00:00Z'));
   await page.reload();
